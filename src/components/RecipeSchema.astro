@@ -1,0 +1,68 @@
+---
+import { toIsoDuration } from '../lib/taxonomy';
+import { formatIngredientLine, type IngredientItem } from '../lib/units';
+
+interface StepData {
+  step: number;
+  title: string;
+  modern: string;
+  image?: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  pubDate: Date;
+  prepTime: number;
+  cookTime: number;
+  servings: number;
+  species: string;
+  cut: string;
+  heroImage: string;
+  ingredients: IngredientItem[];
+  steps: StepData[];
+}
+
+const {
+  title,
+  description,
+  pubDate,
+  prepTime,
+  cookTime,
+  servings,
+  species,
+  cut,
+  heroImage,
+  ingredients,
+  steps,
+} = Astro.props;
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://wild-game-platform.pages.dev';
+const absUrl = (path: string) => (path.startsWith('http') ? path : `${siteUrl}${path}`);
+
+const schema = {
+  '@context': 'https://schema.org/',
+  '@type': 'Recipe',
+  name: title,
+  image: [absUrl(heroImage)],
+  datePublished: pubDate.toISOString().split('T')[0],
+  description,
+  prepTime: toIsoDuration(prepTime),
+  cookTime: toIsoDuration(cookTime),
+  totalTime: toIsoDuration(prepTime + cookTime),
+  recipeYield: `${servings} servings`,
+  recipeCategory: 'Main Course',
+  recipeCuisine: 'Wild Game',
+  keywords: `${species}, ${cut}, wild game recipe, field to table`,
+  recipeIngredient: ingredients.map((ing) => formatIngredientLine(ing, 1, 'imperial')),
+  recipeInstructions: steps.map((s) => ({
+    '@type': 'HowToStep',
+    position: s.step,
+    name: s.title,
+    text: s.modern,
+    ...(s.image ? { image: absUrl(s.image) } : {}),
+  })),
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

@@ -1,0 +1,163 @@
+---
+import '@fontsource/fraunces/500.css';
+import '@fontsource/fraunces/600.css';
+import '@fontsource/fraunces/700.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '../styles/global.css';
+import '../styles/print.css';
+import SearchModal from '../components/SearchModal';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  canonicalPath?: string;
+}
+
+const {
+  title,
+  description = 'Field-to-table wild game recipes engineered for open-flame camp cooking and modern kitchens. Zero clutter, Cook Mode first.',
+  ogImage = '/images/recipes/venison-backstrap-hero.webp',
+  ogType = 'website',
+  canonicalPath = Astro.url.pathname,
+} = Astro.props;
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://wild-game-platform.pages.dev';
+const canonicalUrl = `${siteUrl}${canonicalPath}`;
+const fullOgImage = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={fullOgImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={fullOgImage} />
+
+    <slot name="head" />
+  </head>
+  <body class="min-h-screen flex flex-col bg-canvas text-ink antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-pine focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-canvas"
+    >
+      Skip to main content
+    </a>
+
+    <header class="sticky top-0 z-30 border-b border-stone-border bg-canvas/95 backdrop-blur-sm no-print">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+        <a href="/" class="group flex items-baseline gap-2.5 focus:outline-none">
+          <span class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-pine text-canvas text-xs font-semibold tracking-tight">
+            FE
+          </span>
+          <span class="font-editorial text-xl font-semibold tracking-tight text-ink group-hover:text-pine transition-colors">
+            Field &amp; Ember
+          </span>
+          <span class="hidden sm:inline text-xs uppercase tracking-[0.14em] text-ink-muted">
+            Wild Game Journal
+          </span>
+        </a>
+
+        <nav aria-label="Primary" class="flex items-center gap-1 sm:gap-2">
+          <a
+            href="/"
+            class:list={[
+              'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+              currentPath === '/' ? 'bg-pine-soft text-pine' : 'text-ink-muted hover:text-ink hover:bg-canvas-subtle',
+            ]}
+          >
+            Recipes
+          </a>
+          <a
+            href="/guides"
+            class:list={[
+              'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+              currentPath.startsWith('/guides') ? 'bg-pine-soft text-pine' : 'text-ink-muted hover:text-ink hover:bg-canvas-subtle',
+            ]}
+          >
+            Field Guides
+          </a>
+          <a
+            href="/box"
+            class:list={[
+              'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+              currentPath.startsWith('/box') ? 'bg-pine-soft text-pine' : 'text-ink-muted hover:text-ink hover:bg-canvas-subtle',
+            ]}
+          >
+            <span>Recipe Box</span>
+            <span
+              id="nav-box-count"
+              class="hidden tabular-nums rounded-full bg-pine px-1.5 py-0.5 text-[11px] font-semibold leading-none text-canvas"
+            >
+              0
+            </span>
+          </a>
+
+          <SearchModal client:idle />
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="mt-20 border-t border-stone-border bg-canvas-subtle/60 no-print">
+      <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div>
+          <p class="font-editorial text-lg font-semibold text-ink">Field &amp; Ember</p>
+          <p class="mt-1 text-sm text-ink-muted">
+            Butchery-informed wild game recipes for open-flame campfires and modern kitchens. Zero clutter.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-5 text-sm text-ink-muted">
+          <a href="/" class="hover:text-pine transition-colors">Recipe Index</a>
+          <a href="/guides#brining" class="hover:text-pine transition-colors">Brine Calculator</a>
+          <a href="/guides#thermal" class="hover:text-pine transition-colors">Thermal Matrix</a>
+          <a href="/box" class="hover:text-pine transition-colors">Field Recipe Box</a>
+          <a href="/sitemap-index.xml" class="hover:text-pine transition-colors">Sitemap</a>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        function syncBoxBadge() {
+          try {
+            var raw = localStorage.getItem('fe_recipe_box');
+            var arr = raw ? JSON.parse(raw) : [];
+            var badge = document.getElementById('nav-box-count');
+            if (!badge) return;
+            if (Array.isArray(arr) && arr.length > 0) {
+              badge.textContent = String(arr.length);
+              badge.classList.remove('hidden');
+            } else {
+              badge.classList.add('hidden');
+            }
+          } catch (_) {}
+        }
+        syncBoxBadge();
+        window.addEventListener('fe:box-change', syncBoxBadge);
+        window.addEventListener('storage', syncBoxBadge);
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrineCalculator from '../../components/BrineCalculator';
+import ThermalMatrix from '../../components/ThermalMatrix.astro';
+
+const fatRatios = [
+  {
+    application: 'Venison / Elk Ground Burgers',
+    ratio: '80% Lean Game / 20% Pork Back Fat or Beef Suet',
+    notes: 'Pork back fat stays tender when served hot; beef suet adds firmer steakhouse bite.',
+  },
+  {
+    application: 'Fresh Link Sausage (Bratwurst / Breakfast)',
+    ratio: '70% Lean Game / 30% Pork Back Fat or Shoulder Trim',
+    notes: 'Never drop below 25% fat on fresh sausage or links turn crumbly and dry on the grill.',
+  },
+  {
+    application: 'Smoked Summer Sausage & Snack Sticks',
+    ratio: '75% Lean Game / 25% Pork Fat + 0.25% Cure #1',
+    notes: 'Keep meat near 32°F during grinding so fat doesn’t smear before stuffing and smoking.',
+  },
+  {
+    application: 'Everyday Taco / Chili Ground Venison',
+    ratio: '90% Lean Game / 10% Beef Tallow or Bacon Trim',
+    notes: 'Light lipid boost prevents chalky texture without pooling grease in simmering sauces.',
+  },
+];
+---
+
+<BaseLayout
+  title="Field Guides: Brining, Thermal Safety & Yields — Field & Ember"
+  description="Osmotic salt brine calculators, buttermilk soak ratios, USDA vs. culinary thermal safety matrix, and wild game fat-blend ratios."
+>
+  <div class="mx-auto max-w-5xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12" data-pagefind-body>
+    <header class="border-b border-stone-border pb-8">
+      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-pine">
+        Field Reference &amp; Butchery Standards
+      </p>
+      <h1 class="mt-2 font-editorial text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
+        Brining, Thermal Precision &amp; Fat Ratios
+      </h1>
+      <p class="mt-3 max-w-2xl text-base leading-relaxed text-ink-muted">
+        Wild game behaves fundamentally differently than grain-fed supermarket meat. Use these
+        reference tools to manage myoglobin, lock in moisture, and hit exact pull temperatures.
+      </p>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <a href="#brining" class="rounded-md border border-stone-border bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:border-pine hover:text-pine">
+          1. Brine &amp; Soak Calculator
+        </a>
+        <a href="#thermal" class="rounded-md border border-stone-border bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:border-pine hover:text-pine">
+          2. Thermal Safety Matrix
+        </a>
+        <a href="#fat-ratios" class="rounded-md border border-stone-border bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:border-pine hover:text-pine">
+          3. Supplemental Fat Ratios
+        </a>
+      </div>
+    </header>
+
+    <!-- Section 1: Brining Calculator -->
+    <section id="brining" class="mt-12 scroll-mt-24">
+      <BrineCalculator client:load />
+    </section>
+
+    <!-- Section 2: Thermal Safety vs Palatability Matrix -->
+    <section id="thermal" class="mt-14 scroll-mt-24">
+      <div class="mb-4">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber">
+          Food Safety vs. Culinary Target
+        </p>
+        <h2 class="mt-1 font-editorial text-2xl font-semibold text-ink sm:text-3xl">
+          Thermal Safety &amp; Palatability Matrix
+        </h2>
+        <p class="mt-2 text-sm text-ink-muted max-w-3xl">
+          Baseline USDA / Health Canada guidelines prioritize maximum pathogen kill across all species,
+          whereas lean cervid loins and puddle duck breasts turn dry and livery well before 160°F.
+          Always respect strict 165°F+ thresholds on omnivores (wild boar and black bear).
+        </p>
+      </div>
+      <ThermalMatrix />
+    </section>
+
+    <!-- Section 3: Butchery Yield & Supplemental Fat Ratios -->
+    <section id="fat-ratios" class="mt-14 scroll-mt-24">
+      <div class="mb-4">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-pine">
+          Zero-Gamey Charcuterie &amp; Ground Blends
+        </p>
+        <h2 class="mt-1 font-editorial text-2xl font-semibold text-ink sm:text-3xl">
+          Supplemental Animal Fat Blending Guide
+        </h2>
+        <p class="mt-2 text-sm text-ink-muted max-w-3xl">
+          Always trim waxy deer and elk tallow cleanly before grinding—wild cervid fat solidifies
+          above mouth temperature and coats the palate. Replace it with clean pork back fat or beef suet.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {fatRatios.map((item) => (
+          <div class="rounded-lg border border-stone-border bg-white p-5">
+            <h3 class="font-editorial text-lg font-semibold text-ink">{item.application}</h3>
+            <p class="mt-1.5 inline-block rounded bg-pine-soft px-2.5 py-1 text-xs font-semibold tabular-nums text-pine">
+              {item.ratio}
+            </p>
+            <p class="mt-2.5 text-sm leading-relaxed text-ink-muted">{item.notes}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

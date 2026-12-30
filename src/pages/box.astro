@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FieldRecipeBox from '../components/FieldRecipeBox';
+import type { RecipeSummary } from '../components/FilterableRecipeGrid';
+
+const allRecipes = await getCollection('recipes');
+const summaries: RecipeSummary[] = allRecipes.map((entry) => ({
+  slug: entry.id,
+  title: entry.data.title,
+  description: entry.data.description,
+  pubDate: entry.data.pubDate.toISOString().split('T')[0],
+  species: entry.data.species,
+  cut: entry.data.cut,
+  cutCategory: entry.data.cutCategory,
+  environment: entry.data.environment,
+  primaryHeat: entry.data.primaryHeat,
+  flavorProfile: entry.data.flavorProfile,
+  prepTime: entry.data.prepTime,
+  cookTime: entry.data.cookTime,
+  cureNote: entry.data.cureNote,
+  targetTempF: entry.data.targetTempF,
+  heroImage: entry.data.heroImage,
+  heroAlt: entry.data.heroAlt,
+}));
+---
+
+<BaseLayout
+  title="Field Recipe Box — Field & Ember"
+  description="Your locally saved wild game recipes stored in browser localStorage for rapid camp and off-grid access."
+>
+  <div class="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
+    <header class="border-b border-stone-border pb-6">
+      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-pine">
+        Offline-Ready Browser Storage
+      </p>
+      <h1 class="mt-2 font-editorial text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+        Field Recipe Box
+      </h1>
+      <p class="mt-2 text-sm text-ink-muted">
+        Saved entirely in your device&apos;s <code class="font-mono text-xs">localStorage</code>—zero login required.
+      </p>
+    </header>
+
+    <div class="mt-8">
+      <FieldRecipeBox client:load allRecipes={summaries} />
+    </div>
+  </div>
+</BaseLayout>

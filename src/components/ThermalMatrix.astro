@@ -1,0 +1,86 @@
+---
+const rows = [
+  {
+    species: 'Venison, Elk & Antelope (Prime Loins / Backstrap)',
+    usda: '160°F (71°C)',
+    pull: '125–128°F (52–53°C)',
+    target: '130–132°F (54–56°C)',
+    note: 'Extremely lean (<2% IMF). Exceeding 138°F causes rapid dryness and metallic iron notes.',
+  },
+  {
+    species: 'Venison & Elk (Shank, Neck, Shoulder Braise)',
+    usda: '160°F (71°C)',
+    pull: '203–205°F (95–96°C)',
+    target: '205°F (96°C)',
+    note: 'Collagen-dense cuts require sustained moisture above 195°F to hydrolyze sinew into silk.',
+  },
+  {
+    species: 'Wild Boar & Black Bear (All Cuts — Critical)',
+    usda: '165°F (74°C)',
+    pull: '165°F min / 200°F braise',
+    target: '165–200°F (74–93°C)',
+    note: 'Strict Trichinella safety threshold. Never serve rare or medium-rare.',
+  },
+  {
+    species: 'Waterfowl (Mallard, Pintail, Goose Breast)',
+    usda: '165°F (74°C)',
+    pull: '126–128°F (52–53°C)',
+    target: '132–135°F (56–57°C)',
+    note: 'Dense red migratory pectoral muscle behaves like prime steak; turns livery past 145°F.',
+  },
+  {
+    species: 'Upland Birds (Pheasant, Grouse, Wild Turkey Breast)',
+    usda: '165°F (74°C)',
+    pull: '155–160°F (68–71°C)',
+    target: '160–165°F (71–74°C)',
+    note: 'Brine or buttermilk soak first; pull at 155–160°F and let carryover finish.',
+  },
+  {
+    species: 'Small Game (Squirrel & Wild Rabbit Braise)',
+    usda: '165°F (74°C)',
+    pull: '190–195°F (88–91°C)',
+    target: '195°F (91°C)',
+    note: 'Athletic wild muscle fibers tighten if boiled—hold a bare simmer until bone-clean.',
+  },
+  {
+    species: 'Freshwater Fish (Walleye, Brook Trout, Pike)',
+    usda: '145°F (63°C)',
+    pull: '140–142°F (60–61°C)',
+    target: '145°F (63°C)',
+    note: 'Pull just as center turns opaque pearlescent white; flakes cleanly with a fork.',
+  },
+];
+---
+
+<div
+  tabindex="0"
+  role="region"
+  aria-labelledby="thermal-matrix-caption"
+  class="field-table-wrapper"
+>
+  <table class="field-table">
+    <caption id="thermal-matrix-caption" class="sr-only">
+      Thermal Safety vs. Culinary Palatability Matrix for Wild Game
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Species &amp; Cut</th>
+        <th scope="col">USDA / Health Canada</th>
+        <th scope="col">Pull Temp</th>
+        <th scope="col">Target (Carryover)</th>
+        <th scope="col">Culinary &amp; Safety Rationale</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <th scope="row">{r.species}</th>
+          <td data-label="USDA / Health Canada" class="tabular-nums text-ink-muted">{r.usda}</td>
+          <td data-label="Pull Temp" class="tabular-nums font-semibold text-amber">{r.pull}</td>
+          <td data-label="Target (Carryover)" class="tabular-nums font-semibold text-pine">{r.target}</td>
+          <td data-label="Rationale" class="text-ink-muted">{r.note}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

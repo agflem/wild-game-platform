@@ -1,0 +1,81 @@
+import type { UnitSystem } from './units';
+
+const KEYS = {
+  UNIT_SYSTEM: 'fe_unit_system',
+  COOK_ENV: 'fe_cook_env',
+  RECIPE_BOX: 'fe_recipe_box',
+} as const;
+
+export type CookEnv = 'modern' | 'campfire';
+
+export function getStoredUnitSystem(): UnitSystem {
+  if (typeof window === 'undefined') return 'imperial';
+  try {
+    const v = localStorage.getItem(KEYS.UNIT_SYSTEM);
+    return v === 'metric' ? 'metric' : 'imperial';
+  } catch {
+    return 'imperial';
+  }
+}
+
+export function setStoredUnitSystem(system: UnitSystem): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(KEYS.UNIT_SYSTEM, system);
+    window.dispatchEvent(new CustomEvent('fe:unit-change', { detail: system }));
+  } catch {
+    // Ignore private mode storage errors
+  }
+}
+
+export function getStoredCookEnv(): CookEnv {
+  if (typeof window === 'undefined') return 'modern';
+  try {
+    const v = localStorage.getItem(KEYS.COOK_ENV);
+    return v === 'campfire' ? 'campfire' : 'modern';
+  } catch {
+    return 'modern';
+  }
+}
+
+export function setStoredCookEnv(env: CookEnv): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(KEYS.COOK_ENV, env);
+    window.dispatchEvent(new CustomEvent('fe:env-change', { detail: env }));
+  } catch {
+    // Ignore
+  }
+}
+
+export function getRecipeBox(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(KEYS.RECIPE_BOX);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function toggleRecipeInBox(slug: string): boolean {
+  if (typeof window === 'undefined') return false;
+  const current = new Set(getRecipeBox());
+  let saved = false;
+  if (current.has(slug)) {
+    current.delete(slug);
+    saved = false;
+  } else {
+    current.add(slug);
+    saved = true;
+  }
+  const next = Array.from(current);
+  try {
+    localStorage.setItem(KEYS.RECIPE_BOX, JSON.stringify(next));
+    window.dispatchEvent(new CustomEvent('fe:box-change', { detail: next }));
+  } catch {
+    // Ignore
+  }
+  return saved;
+}
