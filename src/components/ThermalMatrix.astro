@@ -6,7 +6,15 @@ const rows = [
     usda: '160°F (71°C)',
     pull: '125–128°F (52–53°C)',
     target: '130–132°F (54–56°C)',
-    note: 'Extremely lean (<2% IMF). Exceeding 138°F causes rapid dryness and metallic iron notes.',
+    note: 'Extremely lean (<2% IMF). Whole-muscle interior is sterile; exceeding 138°F causes rapid dryness and metallic iron notes.',
+  },
+  {
+    match: 'Venison,Elk',
+    species: 'Venison & Elk (Ground, Burgers & Pork-Fat Links)',
+    usda: '160°F (71°C)',
+    pull: '155–158°F (68–70°C)',
+    target: '160°F (71°C)',
+    note: 'Grinding distributes surface bacteria throughout. Pull at 158°F for 160°F carryover (or hold ≥155°F for 3+ mins when cured).',
   },
   {
     match: 'Venison,Elk',
@@ -22,7 +30,7 @@ const rows = [
     usda: '165°F (74°C)',
     pull: '165°F min / 200°F braise',
     target: '165–202°F (74–94°C)',
-    note: 'Strict Trichinella safety threshold. Freezing does NOT reliably kill wild strains—never serve rare.',
+    note: 'Strict Trichinella safety threshold. Freezing does NOT reliably kill wild strains—never serve rare or rely on low holds.',
   },
   {
     match: 'Waterfowl',
@@ -30,7 +38,7 @@ const rows = [
     usda: '165°F (74°C)',
     pull: '126–128°F (52–53°C)',
     target: '130–135°F (54–57°C)',
-    note: 'Dense red migratory pectoral muscle behaves like prime steak; turns livery past 145°F.',
+    note: 'Dense red migratory pectoral muscle behaves like prime steak; turns livery past 145°F. Cured pastrami is warm-smoked (185°F) to 135°F then chilled.',
   },
   {
     match: 'Upland Birds',
@@ -38,7 +46,7 @@ const rows = [
     usda: '165°F (74°C)',
     pull: '152–160°F (67–71°C)',
     target: '156–165°F (69–74°C)',
-    note: 'Brine or buttermilk soak first; pull 4–5°F early and let carryover finish.',
+    note: 'Per USDA FSIS pasteurization tables, holding poultry at 155°F for 48 seconds (or pulling at 160°F with carryover to 165°F) achieves equivalent 7-log10 kill without chalky dryness.',
   },
   {
     match: 'Small Game',
@@ -52,12 +60,27 @@ const rows = [
     match: 'Freshwater Fish',
     species: 'Freshwater Fish (Walleye, Brook Trout, Northern Pike)',
     usda: '145°F (63°C)',
-    pull: '140–145°F (60–63°C)',
+    pull: '140–142°F (60–61°C)',
     target: '145°F (63°C)',
-    note: 'Reaching 145°F throughout neutralizes freshwater fish parasites while keeping flakes tender.',
+    note: 'Pull at 142°F so carryover finishes cleanly at 145°F throughout—neutralizing freshwater parasites while preserving flaky moisture.',
   },
 ];
 ---
+
+<!-- Pasteurization Curve vs. Peak Readout Explainer -->
+<div class="mb-4 rounded-lg border border-pine/25 bg-pine-soft/50 p-4 text-xs leading-relaxed text-ink">
+  <p class="font-semibold uppercase tracking-[0.12em] text-pine">
+    Pasteurization Curves vs. Instant-Kill Peak Readout
+  </p>
+  <p class="mt-1.5 text-ink-muted">
+    Food safety is a function of <strong class="text-ink">temperature and time</strong>, not peak temperature alone.
+    USDA &amp; Health Canada consumer guidelines publish <strong class="text-ink">instantaneous (&lt;1 second) kill peaks</strong>
+    (e.g., 165°F for poultry, 160°F for ground meat, 145°F for fish). Pulling a cut 3–5°F early lets residual
+    <strong class="text-ink">carryover heat</strong> finish the center at target during rest while holding it in the pasteurization
+    zone long enough to match instant-kill safety without drying lean game.
+    <strong class="text-amber">Exception:</strong> Wild boar and black bear must always exceed <strong class="text-ink">165°F (74°C)</strong> throughout for Trichinella.
+  </p>
+</div>
 
 <div
   tabindex="0"
@@ -75,7 +98,7 @@ const rows = [
         <th scope="col">USDA / Health Canada</th>
         <th scope="col">Pull Temp</th>
         <th scope="col">Target (Carryover)</th>
-        <th scope="col">Culinary &amp; Safety Rationale</th>
+        <th scope="col">Pasteurization &amp; Culinary Rationale</th>
       </tr>
     </thead>
     <tbody>

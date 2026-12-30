@@ -64,9 +64,19 @@ const { Content } = await render(entry);
         <span class="rounded bg-amber-soft px-2.5 py-0.5 text-xs font-semibold text-amber">
           {data.environment}
         </span>
-        <span class="rounded border border-stone-border bg-white px-2.5 py-0.5 text-xs font-medium text-ink-muted">
-          {data.flavorProfile}
-        </span>
+        {data.harvestSeason && (
+          <a
+            href={`/?season=${encodeURIComponent(data.harvestSeason)}`}
+            class="rounded border border-stone-border bg-white px-2.5 py-0.5 text-xs font-medium text-ink-muted hover:border-pine hover:text-pine transition-colors"
+          >
+            {data.harvestSeason}{data.region ? ` · ${data.region}` : ''}
+          </a>
+        )}
+        {data.yieldNote && (
+          <span class="rounded border border-stone-border bg-canvas-subtle px-2.5 py-0.5 text-xs text-ink-muted">
+            Yield: {data.yieldNote}
+          </span>
+        )}
       </div>
 
       <h1 class="mt-3 font-editorial text-3xl font-semibold tracking-tight text-ink sm:text-5xl">

@@ -10,7 +10,7 @@ import {
   toggleRecipeInBox,
 } from '../lib/storage';
 import { formatMinutes } from '../lib/taxonomy';
-import { formatTemp, type UnitSystem } from '../lib/units';
+import { formatThermalSummary, type UnitSystem } from '../lib/units';
 import type { RecipeSummary } from './FilterableRecipeGrid';
 
 interface Props {
@@ -151,7 +151,7 @@ export default function FieldRecipeBox({ allRecipes }: Props) {
                   </a>
                 </h2>
                 <p class="mt-1.5 text-xs tabular-nums text-ink-muted">
-                  Pull {formatTemp(r.pullTempF, unitSystem)} · {formatMinutes(r.prepTime + r.cookTime)} · {r.environment}
+                  Temp {formatThermalSummary(r.pullTempF, r.targetTempF, unitSystem)} · {formatMinutes(r.prepTime + r.cookTime)} · {r.environment}
                 </p>
 
                 {/* Persistent Batch Scaler */}

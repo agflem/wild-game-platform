@@ -98,6 +98,17 @@ export function formatTemp(tempF: number, system: UnitSystem): string {
   return `${tempC}°C`;
 }
 
+export function formatThermalSummary(
+  pullTempF: number,
+  targetTempF: number,
+  system: UnitSystem
+): string {
+  if (pullTempF === targetTempF) {
+    return formatTemp(targetTempF, system);
+  }
+  return `${formatTemp(pullTempF, system)} → ${formatTemp(targetTempF, system)}`;
+}
+
 export function formatIngredientLine(ing: IngredientItem, scale = 1, system: UnitSystem = 'imperial'): string {
   const { displayQty, displayUnit } = convertMeasurement(ing.qty, ing.unit, scale, system);
   const parts = [displayQty, displayUnit, ing.item].filter(Boolean);

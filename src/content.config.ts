@@ -94,6 +94,11 @@ const recipes = defineCollection({
     substitutions: z.array(substitutionSchema).min(2),
     fieldNote: z.string(),
     meatWeightLbs: z.number().positive().optional(),
+    harvestSeason: z
+      .enum(['Spring', 'Summer', 'Autumn', 'Winter', 'Year-Round'])
+      .optional(),
+    region: z.string().optional(),
+    yieldNote: z.string().optional(),
     safetyFlags: z
       .array(
         z.enum([
