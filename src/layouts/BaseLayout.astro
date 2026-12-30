@@ -52,6 +52,14 @@ const currentPath = Astro.url.pathname;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={fullOgImage} />
 
+    <!-- Google Analytics / Tag Manager -->
+    <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-T8L24HQX"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+
     <slot name="head" />
   </head>
   <body class="min-h-screen flex flex-col bg-canvas text-ink antialiased">
