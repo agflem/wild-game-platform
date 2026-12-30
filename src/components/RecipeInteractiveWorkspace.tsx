@@ -67,6 +67,8 @@ export interface RecipeWorkspaceProps {
   fatBlendRatio?: string;
   meatWeightLbs?: number;
   safetyFlags?: SafetyFlag[];
+  heroImage: string;
+  heroAlt: string;
   miseImage?: string;
   miseAlt?: string;
   cookingModes: {
@@ -129,10 +131,46 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
   const [cookStepIdx, setCookStepIdx] = useState(0);
   const [wakeLockStatus, setWakeLockStatus] = useState<'idle' | 'active' | 'unsupported'>('idle');
   const [cookModeOpen, setCookModeOpen] = useState(false);
+  const [lightboxIdx, setLightboxIdx] = useState<number>(0);
 
   const cookDialogRef = useRef<HTMLDialogElement>(null);
   const subDialogRef = useRef<HTMLDialogElement>(null);
+  const lightboxDialogRef = useRef<HTMLDialogElement>(null);
   const wakeLockRef = useRef<any>(null);
+
+  // Build deduplicated sequential gallery (Hero + Mise en Place + Step action photos)
+  const galleryPhotos: Array<{
+    url: string;
+    alt: string;
+    label: string;
+    cue?: string;
+  }> = [];
+  const seenUrls = new Set<string>();
+  const pushPhoto = (url: string | undefined, alt: string, label: string, cue?: string) => {
+    if (!url || seenUrls.has(url)) return;
+    seenUrls.add(url);
+    galleryPhotos.push({ url, alt, label, cue });
+  };
+  pushPhoto(props.heroImage, props.heroAlt, 'Final Plated');
+  if (props.miseImage) {
+    pushPhoto(
+      props.miseImage,
+      props.miseAlt || `${props.title} mise en place`,
+      'Mise en Place'
+    );
+  }
+  for (const s of props.steps) {
+    if (s.image) {
+      pushPhoto(s.image, s.imageAlt || s.title, `Step ${s.step}: ${s.title}`, s.visualCue);
+    }
+  }
+
+  const openLightboxByUrl = (url: string) => {
+    const idx = galleryPhotos.findIndex((p) => p.url === url);
+    setLightboxIdx(idx >= 0 ? idx : 0);
+    const dlg = lightboxDialogRef.current;
+    if (dlg && !dlg.open) dlg.showModal();
+  };
 
   // Hydrate persisted preferences
   useEffect(() => {
@@ -160,28 +198,32 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
     return () => window.clearInterval(id);
   }, [timer?.running, timer?.done]);
 
-  // Light-dismiss fallback for substitution modal
+  // Light-dismiss fallback for modals without native closedby="any"
   useEffect(() => {
-    const dlg = subDialogRef.current;
-    if (!dlg || 'closedBy' in HTMLDialogElement.prototype) return;
-
-    let pressedOutside = false;
-    const isOutside = (e: PointerEvent) => {
-      const r = dlg.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
-    const onDown = (e: PointerEvent) => {
-      pressedOutside = isOutside(e);
-    };
-    const onUp = (e: PointerEvent) => {
-      if (pressedOutside && isOutside(e)) dlg.close();
-    };
-    dlg.addEventListener('pointerdown', onDown);
-    dlg.addEventListener('pointerup', onUp);
-    return () => {
-      dlg.removeEventListener('pointerdown', onDown);
-      dlg.removeEventListener('pointerup', onUp);
-    };
+    if ('closedBy' in HTMLDialogElement.prototype) return;
+    const dialogs = [subDialogRef.current, lightboxDialogRef.current].filter(
+      (d): d is HTMLDialogElement => Boolean(d)
+    );
+    const cleanups = dialogs.map((dlg) => {
+      let pressedOutside = false;
+      const isOutside = (e: PointerEvent) => {
+        const r = dlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      const onDown = (e: PointerEvent) => {
+        pressedOutside = isOutside(e);
+      };
+      const onUp = (e: PointerEvent) => {
+        if (pressedOutside && isOutside(e)) dlg.close();
+      };
+      dlg.addEventListener('pointerdown', onDown);
+      dlg.addEventListener('pointerup', onUp);
+      return () => {
+        dlg.removeEventListener('pointerdown', onDown);
+        dlg.removeEventListener('pointerup', onUp);
+      };
+    });
+    return () => cleanups.forEach((fn) => fn());
   }, []);
 
   // Screen Wake Lock management while Cook Mode is open
@@ -280,9 +322,57 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
     cookEnv === 'campfire' ? props.cookingModes.openFlame : props.cookingModes.modernKitchen;
 
   const activeCookStep = props.steps[cookStepIdx] || props.steps[0];
+  const activeLightboxPhoto = galleryPhotos[lightboxIdx] || galleryPhotos[0];
 
   return (
     <div class="mt-6">
+      {/* Visual Process Filmstrip (Hero + Mise en Place + Step Photos) */}
+      {galleryPhotos.length > 1 && (
+        <section
+          aria-label="Visual Step-by-Step Gallery"
+          class="mb-6 rounded-lg border border-stone-border bg-white p-3.5 sm:p-4 no-print"
+        >
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-pine">
+              Visual Process Gallery · {galleryPhotos.length} Photos
+            </p>
+            <button
+              type="button"
+              onClick={() => openLightboxByUrl(galleryPhotos[0].url)}
+              class="text-xs font-medium text-ink-muted hover:text-pine transition-colors cursor-pointer"
+            >
+              Inspect full-res →
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">
+            {galleryPhotos.map((photo, idx) => (
+              <button
+                type="button"
+                key={photo.url}
+                onClick={() => {
+                  setLightboxIdx(idx);
+                  lightboxDialogRef.current?.showModal();
+                }}
+                class="group relative overflow-hidden rounded-md border border-stone-border bg-canvas text-left focus:outline-none focus:ring-2 focus:ring-pine cursor-pointer"
+              >
+                <img
+                  src={photo.url}
+                  alt={photo.alt}
+                  width={320}
+                  height={240}
+                  loading="lazy"
+                  decoding="async"
+                  class="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <span class="block truncate px-2 py-1.5 text-[11px] font-medium text-ink bg-white border-t border-stone-border/70">
+                  {photo.label}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* No-Scroll Telemetry Jump Bar */}
       <section
         aria-label="Recipe Telemetry & Quick Controls"
@@ -620,15 +710,25 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
         <div id="method" class="lg:col-span-8 scroll-mt-24">
           {props.miseImage && (
             <figure class="mb-8 overflow-hidden rounded-lg border border-stone-border bg-white no-print">
-              <img
-                src={props.miseImage}
-                alt={props.miseAlt || `${props.title} mise en place`}
-                width={960}
-                height={720}
-                loading="lazy"
-                decoding="async"
-                class="w-full aspect-[4/3] object-cover"
-              />
+              <button
+                type="button"
+                onClick={() => openLightboxByUrl(props.miseImage!)}
+                aria-label="Inspect Mise en Place photograph full size"
+                class="group relative block w-full cursor-zoom-in focus:outline-none"
+              >
+                <img
+                  src={props.miseImage}
+                  alt={props.miseAlt || `${props.title} mise en place`}
+                  width={960}
+                  height={720}
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full aspect-[4/3] object-cover transition-transform duration-500 group-hover:scale-[1.015]"
+                />
+                <span class="absolute bottom-2.5 right-2.5 rounded bg-ink/75 px-2.5 py-1 text-[11px] font-medium text-canvas backdrop-blur-xs">
+                  Zoom ⤢
+                </span>
+              </button>
               <figcaption class="px-4 py-2.5 text-xs text-ink-muted border-t border-stone-border">
                 <strong class="font-semibold text-ink">Mise en Place:</strong>{' '}
                 {props.miseAlt || 'Raw trimmed cuts and measured seasoning elements prior to heat.'}
@@ -707,15 +807,25 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
 
                   {s.image && (
                     <figure class="mt-4 overflow-hidden rounded-md border border-stone-border no-print">
-                      <img
-                        src={s.image}
-                        alt={s.imageAlt || s.title}
-                        width={800}
-                        height={600}
-                        loading="lazy"
-                        decoding="async"
-                        class="w-full aspect-[4/3] object-cover"
-                      />
+                      <button
+                        type="button"
+                        onClick={() => openLightboxByUrl(s.image!)}
+                        aria-label={`Inspect Step ${s.step} photograph full size`}
+                        class="group relative block w-full cursor-zoom-in focus:outline-none"
+                      >
+                        <img
+                          src={s.image}
+                          alt={s.imageAlt || s.title}
+                          width={800}
+                          height={600}
+                          loading="lazy"
+                          decoding="async"
+                          class="w-full aspect-[4/3] object-cover transition-transform duration-500 group-hover:scale-[1.015]"
+                        />
+                        <span class="absolute bottom-2.5 right-2.5 rounded bg-ink/75 px-2.5 py-1 text-[11px] font-medium text-canvas backdrop-blur-xs">
+                          Zoom ⤢
+                        </span>
+                      </button>
                       {s.imageAlt && (
                         <figcaption class="bg-canvas px-3 py-2 text-xs text-ink-muted">
                           Step {s.step}: {s.imageAlt}
@@ -955,6 +1065,20 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
                   <p class="mt-1 text-base text-ink">{activeCookStep.visualCue}</p>
                 </div>
 
+                {activeCookStep.image && (
+                  <figure class="mt-6 overflow-hidden rounded-lg border border-stone-border bg-white max-w-2xl">
+                    <img
+                      src={activeCookStep.image}
+                      alt={activeCookStep.imageAlt || activeCookStep.title}
+                      width={800}
+                      height={600}
+                      loading="lazy"
+                      decoding="async"
+                      class="w-full aspect-[4/3] object-cover"
+                    />
+                  </figure>
+                )}
+
                 {activeCookStep.durationMinutes && (
                   <div class="mt-6">
                     <button
@@ -997,6 +1121,85 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
             </div>
           </div>
         </div>
+      </dialog>
+
+      {/* Full-Resolution Photo Lightbox (<dialog closedby="any">) */}
+      <dialog
+        ref={lightboxDialogRef}
+        aria-labelledby="lightbox-title"
+        {...({ closedby: 'any' } as any)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight' && galleryPhotos.length > 1) {
+            setLightboxIdx((i) => (i + 1) % galleryPhotos.length);
+          } else if (e.key === 'ArrowLeft' && galleryPhotos.length > 1) {
+            setLightboxIdx((i) => (i - 1 + galleryPhotos.length) % galleryPhotos.length);
+          }
+        }}
+        class="lightbox-dialog"
+      >
+        {activeLightboxPhoto && (
+          <div class="flex flex-col">
+            <div class="flex items-center justify-between gap-3 border-b border-white/15 px-4 py-3 sm:px-5">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-soft tabular-nums">
+                  Photo {lightboxIdx + 1} of {galleryPhotos.length}
+                </p>
+                <h1 id="lightbox-title" class="font-editorial text-base sm:text-lg font-semibold text-canvas">
+                  {activeLightboxPhoto.label}
+                </h1>
+              </div>
+              <button
+                type="button"
+                onClick={() => lightboxDialogRef.current?.close()}
+                aria-label="Close photo lightbox"
+                autofocus
+                class="rounded-md border border-white/20 px-3 py-1.5 text-xs font-semibold text-canvas hover:bg-white/10 cursor-pointer"
+              >
+                Close (Esc)
+              </button>
+            </div>
+
+            <div class="relative bg-black/50 flex items-center justify-center p-2 sm:p-4">
+              <img
+                src={activeLightboxPhoto.url}
+                alt={activeLightboxPhoto.alt}
+                class="max-h-[65dvh] w-auto max-w-full rounded object-contain"
+              />
+            </div>
+
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-white/15 px-4 py-3.5 sm:px-5">
+              <div class="text-xs leading-relaxed text-canvas/85 max-w-2xl">
+                <p>{activeLightboxPhoto.alt}</p>
+                {activeLightboxPhoto.cue && (
+                  <p class="mt-1 text-amber-soft">
+                    <strong>Visual Doneness Cue:</strong> {activeLightboxPhoto.cue}
+                  </p>
+                )}
+              </div>
+
+              {galleryPhotos.length > 1 && (
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxIdx((i) => (i - 1 + galleryPhotos.length) % galleryPhotos.length)
+                    }
+                    class="rounded border border-white/25 px-3 py-1.5 text-xs font-semibold text-canvas hover:bg-white/10 cursor-pointer"
+                  >
+                    ← Prev
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIdx((i) => (i + 1) % galleryPhotos.length)}
+                    class="rounded bg-pine px-3 py-1.5 text-xs font-semibold text-canvas hover:bg-pine-dark cursor-pointer"
+                  >
+                    Next →
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </dialog>
     </div>
   );

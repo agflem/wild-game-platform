@@ -67,6 +67,15 @@ dialog.cook-mode-dialog:modal {
   border-radius: 0;
 }
 
+dialog.lightbox-dialog:modal {
+  max-width: min(94vw, 64rem);
+  max-height: 92dvh;
+  width: 100%;
+  background: #1C1917;
+  color: #FAF9F6;
+  border-color: rgba(250, 249, 246, 0.16);
+}
+
 /* Responsive Data Table with Container Queries (Modern Web Guidance) */
 .field-table-wrapper {
   overflow: auto;

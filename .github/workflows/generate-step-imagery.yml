@@ -1,0 +1,66 @@
+name: Generate High-Res Step Photography
+
+on:
+  workflow_dispatch:
+    inputs:
+      recipe_slug:
+        description: 'Optional single recipe slug (leave blank for all recipes)'
+        required: false
+        default: ''
+      limit:
+        description: 'Max photos to generate in this run (e.g. 20; 0 = all missing)'
+        required: false
+        default: '20'
+
+jobs:
+  generate-photos:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.commit.outputs.changes_detected }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Pillow for WebP optimization
+        run: python3 -m pip install --quiet Pillow
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Generate missing Mise en Place & Step photos
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AI_SERVICE_KEY: ${{ secrets.AI_SERVICE_KEY }}
+        run: |
+          ARGS=""
+          if [ -n "${{ github.event.inputs.recipe_slug }}" ]; then
+            ARGS="$ARGS --recipe=${{ github.event.inputs.recipe_slug }}"
+          fi
+          if [ -n "${{ github.event.inputs.limit }}" ] && [ "${{ github.event.inputs.limit }}" != "0" ]; then
+            ARGS="$ARGS --limit=${{ github.event.inputs.limit }}"
+          fi
+          node scripts/generate-step-imagery.mjs $ARGS
+
+      - name: Validate Astro Zod schema & production build
+        run: npm run check && npm run build
+
+      - name: Commit & push generated step imagery
+        id: commit
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: 'chore(media): add high-res step-by-step culinary photography'
+          file_pattern: 'src/content/recipes/*.mdx public/images/recipes/*.webp'
+
+  deploy-production:
+    needs: generate-photos
+    if: needs.generate-photos.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
