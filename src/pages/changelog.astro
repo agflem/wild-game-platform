@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatMinutes } from '../lib/taxonomy';
+
+const recipes = (await getCollection('recipes')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout
+  title="Seasonal Drops & Changelog — Field & Ember"
+  description="Release log of seasonal wild game recipe drops, butchery updates, and platform tooling upgrades on mywildgame.com."
+>
+  <div class="mx-auto max-w-4xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
+    <header class="border-b border-stone-border pb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-pine">
+          Editorial Release Log
+        </p>
+        <h1 class="mt-2 font-editorial text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+          Seasonal Drops &amp; Changelog
+        </h1>
+        <p class="mt-2 text-sm text-ink-muted">
+          Every recipe drop validated against Zod thermal &amp; taxonomy schemas. Subscribe via RSS for weekly releases.
+        </p>
+      </div>
+      <a
+        href="/rss.xml"
+        class="inline-flex items-center gap-2 rounded-md border border-stone-border bg-white px-3.5 py-2 text-xs font-semibold text-amber hover:border-amber transition-colors"
+      >
+        RSS Feed (/rss.xml)
+      </a>
+    </header>
+
+    <section class="mt-8 rounded-lg border border-stone-border bg-white p-5">
+      <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-pine">Platform Updates</p>
+      <ul class="mt-3 space-y-2.5 text-sm text-ink-muted">
+        <li>
+          <strong class="text-ink">v1.2 — Catalog Depth &amp; Safety Guardrails:</strong> Expanded index to 20 unique cuts (adding Black Bear, Sous Vide Venison Tenderloin, 70/30 Venison Sausage, 80/20 Elk Smash Burgers, Ruffed Grouse, Northern Pike, Wood Duck, and Venison Heart) with zero photo reuse, collapsible filter drawer, stateful Recipe Box scaling into Brine/Thermal tools, and species-specific parasite/lead/nitrite guardrails.
+        </li>
+        <li>
+          <strong class="text-ink">v1.1 — Automated Weekly Pipeline:</strong> Enabled `mywildgame.com` production deployment on Cloudflare Pages with automated Monday weekly recipe dispatch.
+        </li>
+        <li>
+          <strong class="text-ink">v1.0 — Core Field Journal Launch:</strong> Launched Astro 5 SSG engine, Dual-Mode Kitchen/Campfire switcher, Screen Wake Lock Cook Mode, Pagefind search, and print card stylesheets.
+        </li>
+      </ul>
+    </section>
+
+    <section class="mt-10">
+      <h2 class="font-editorial text-2xl font-semibold text-ink">
+        All Seasonal Recipe Drops ({recipes.length})
+      </h2>
+      <ol class="mt-4 divide-y divide-stone-border rounded-lg border border-stone-border bg-white">
+        {recipes.map((entry) => (
+          <li class="flex flex-col gap-1 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <a
+                href={`/recipes/${entry.id}`}
+                class="font-editorial text-base font-semibold text-ink hover:text-pine transition-colors"
+              >
+                {entry.data.title}
+              </a>
+              <p class="text-xs text-ink-muted">
+                {entry.data.species} · {entry.data.cut} · {entry.data.environment} · Pull {entry.data.pullTempF}°F ·{' '}
+                {formatMinutes(entry.data.prepTime + entry.data.cookTime)}
+              </p>
+            </div>
+            <time
+              datetime={entry.data.pubDate.toISOString().split('T')[0]}
+              class="text-xs tabular-nums text-ink-muted shrink-0"
+            >
+              {entry.data.pubDate.toISOString().split('T')[0]}
+            </time>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</BaseLayout>

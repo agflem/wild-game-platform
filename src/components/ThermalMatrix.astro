@@ -1,6 +1,7 @@
 ---
 const rows = [
   {
+    match: 'Venison,Elk',
     species: 'Venison, Elk & Antelope (Prime Loins / Backstrap)',
     usda: '160°F (71°C)',
     pull: '125–128°F (52–53°C)',
@@ -8,6 +9,7 @@ const rows = [
     note: 'Extremely lean (<2% IMF). Exceeding 138°F causes rapid dryness and metallic iron notes.',
   },
   {
+    match: 'Venison,Elk',
     species: 'Venison & Elk (Shank, Neck, Shoulder Braise)',
     usda: '160°F (71°C)',
     pull: '203–205°F (95–96°C)',
@@ -15,27 +17,31 @@ const rows = [
     note: 'Collagen-dense cuts require sustained moisture above 195°F to hydrolyze sinew into silk.',
   },
   {
+    match: 'Big Game / Omnivore',
     species: 'Wild Boar & Black Bear (All Cuts — Critical)',
     usda: '165°F (74°C)',
     pull: '165°F min / 200°F braise',
-    target: '165–200°F (74–93°C)',
-    note: 'Strict Trichinella safety threshold. Never serve rare or medium-rare.',
+    target: '165–202°F (74–94°C)',
+    note: 'Strict Trichinella safety threshold. Freezing does NOT reliably kill wild strains—never serve rare.',
   },
   {
-    species: 'Waterfowl (Mallard, Pintail, Goose Breast)',
+    match: 'Waterfowl',
+    species: 'Waterfowl (Mallard, Wood Duck, Goose Breast)',
     usda: '165°F (74°C)',
     pull: '126–128°F (52–53°C)',
-    target: '132–135°F (56–57°C)',
+    target: '130–135°F (54–57°C)',
     note: 'Dense red migratory pectoral muscle behaves like prime steak; turns livery past 145°F.',
   },
   {
+    match: 'Upland Birds',
     species: 'Upland Birds (Pheasant, Grouse, Wild Turkey Breast)',
     usda: '165°F (74°C)',
-    pull: '155–160°F (68–71°C)',
-    target: '160–165°F (71–74°C)',
-    note: 'Brine or buttermilk soak first; pull at 155–160°F and let carryover finish.',
+    pull: '152–160°F (67–71°C)',
+    target: '156–165°F (69–74°C)',
+    note: 'Brine or buttermilk soak first; pull 4–5°F early and let carryover finish.',
   },
   {
+    match: 'Small Game',
     species: 'Small Game (Squirrel & Wild Rabbit Braise)',
     usda: '165°F (74°C)',
     pull: '190–195°F (88–91°C)',
@@ -43,11 +49,12 @@ const rows = [
     note: 'Athletic wild muscle fibers tighten if boiled—hold a bare simmer until bone-clean.',
   },
   {
-    species: 'Freshwater Fish (Walleye, Brook Trout, Pike)',
+    match: 'Freshwater Fish',
+    species: 'Freshwater Fish (Walleye, Brook Trout, Northern Pike)',
     usda: '145°F (63°C)',
-    pull: '140–142°F (60–61°C)',
+    pull: '140–145°F (60–63°C)',
     target: '145°F (63°C)',
-    note: 'Pull just as center turns opaque pearlescent white; flakes cleanly with a fork.',
+    note: 'Reaching 145°F throughout neutralizes freshwater fish parasites while keeping flakes tender.',
   },
 ];
 ---
@@ -58,7 +65,7 @@ const rows = [
   aria-labelledby="thermal-matrix-caption"
   class="field-table-wrapper"
 >
-  <table class="field-table">
+  <table class="field-table" id="thermal-safety-table">
     <caption id="thermal-matrix-caption" class="sr-only">
       Thermal Safety vs. Culinary Palatability Matrix for Wild Game
     </caption>
@@ -73,7 +80,7 @@ const rows = [
     </thead>
     <tbody>
       {rows.map((r) => (
-        <tr>
+        <tr data-species-match={r.match}>
           <th scope="row">{r.species}</th>
           <td data-label="USDA / Health Canada" class="tabular-nums text-ink-muted">{r.usda}</td>
           <td data-label="Pull Temp" class="tabular-nums font-semibold text-amber">{r.pull}</td>
@@ -84,3 +91,21 @@ const rows = [
     </tbody>
   </table>
 </div>
+
+<script is:inline>
+  (function () {
+    try {
+      var sp = new URLSearchParams(window.location.search).get('species');
+      if (!sp) return;
+      var rows = document.querySelectorAll('#thermal-safety-table tbody tr[data-species-match]');
+      rows.forEach(function (tr) {
+        var list = (tr.getAttribute('data-species-match') || '').split(',');
+        if (list.indexOf(sp) !== -1) {
+          tr.style.backgroundColor = '#EBF1EC';
+          var th = tr.querySelector('th');
+          if (th) th.style.backgroundColor = '#EBF1EC';
+        }
+      });
+    } catch (_) {}
+  })();
+</script>

@@ -93,6 +93,18 @@ const recipes = defineCollection({
     steps: z.array(stepSchema).min(4),
     substitutions: z.array(substitutionSchema).min(2),
     fieldNote: z.string(),
+    meatWeightLbs: z.number().positive().optional(),
+    safetyFlags: z
+      .array(
+        z.enum([
+          'trichinella',
+          'lead-shot',
+          'nitrite-cure',
+          'parasite-fish',
+          'carryover-lean',
+        ])
+      )
+      .optional(),
   }),
 });
 

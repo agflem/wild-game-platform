@@ -19,7 +19,10 @@ const summaries: RecipeSummary[] = allRecipes.map((entry) => ({
   prepTime: entry.data.prepTime,
   cookTime: entry.data.cookTime,
   cureNote: entry.data.cureNote,
+  pullTempF: entry.data.pullTempF,
   targetTempF: entry.data.targetTempF,
+  meatWeightLbs: entry.data.meatWeightLbs,
+  safetyFlags: entry.data.safetyFlags,
   heroImage: entry.data.heroImage,
   heroAlt: entry.data.heroAlt,
 }));
@@ -27,7 +30,7 @@ const summaries: RecipeSummary[] = allRecipes.map((entry) => ({
 
 <BaseLayout
   title="Field Recipe Box — Field & Ember"
-  description="Your locally saved wild game recipes stored in browser localStorage for rapid camp and off-grid access."
+  description="Your locally saved wild game recipes with persistent batch scaling and direct links to the Brine Calculator and Thermal Safety Matrix."
 >
   <div class="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
     <header class="border-b border-stone-border pb-6">
@@ -38,7 +41,7 @@ const summaries: RecipeSummary[] = allRecipes.map((entry) => ({
         Field Recipe Box
       </h1>
       <p class="mt-2 text-sm text-ink-muted">
-        Saved entirely in your device&apos;s <code class="font-mono text-xs">localStorage</code>—zero login required.
+        Saved in your device&apos;s <code class="font-mono text-xs">localStorage</code> with synced batch scaling and stateful links into field calculators.
       </p>
     </header>
 

@@ -7,14 +7,19 @@ import {
 } from '../lib/units';
 import { formatMinutes } from '../lib/taxonomy';
 import {
+  buildBrineUrl,
+  buildThermalUrl,
   getRecipeBox,
+  getRecipeScale,
   getStoredCookEnv,
   getStoredUnitSystem,
+  setRecipeScale,
   setStoredCookEnv,
   setStoredUnitSystem,
   toggleRecipeInBox,
   type CookEnv,
 } from '../lib/storage';
+import { resolveSafetyFlags, type SafetyFlag } from '../lib/safety';
 
 interface CookingModeSpec {
   vessel: string;
@@ -48,6 +53,7 @@ export interface RecipeWorkspaceProps {
   species: string;
   subspecies: string;
   cut: string;
+  cutCategory: string;
   environment: string;
   primaryHeat: string;
   flavorProfile: string;
@@ -59,6 +65,8 @@ export interface RecipeWorkspaceProps {
   targetTempF: number;
   servings: number;
   fatBlendRatio?: string;
+  meatWeightLbs?: number;
+  safetyFlags?: SafetyFlag[];
   miseImage?: string;
   miseAlt?: string;
   cookingModes: {
@@ -129,6 +137,7 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
   // Hydrate persisted preferences
   useEffect(() => {
     setUnitSystem(getStoredUnitSystem());
+    setScale(getRecipeScale(props.slug));
     if (props.environment === 'Dual-Mode') {
       setCookEnv(getStoredCookEnv());
     }
@@ -447,6 +456,39 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
         </dl>
       </section>
 
+      {/* Wild Game Food Safety & Handling Guardrails */}
+      {(() => {
+        const guardrails = resolveSafetyFlags(props.species, props.cutCategory, props.safetyFlags);
+        if (guardrails.length === 0) return null;
+        return (
+          <section
+            aria-label="Wild Game Food Safety Guardrails"
+            class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2"
+          >
+            {guardrails.map((g) => (
+              <div
+                key={g.id}
+                class={`rounded-lg border p-4 ${
+                  g.severity === 'critical'
+                    ? 'border-amber/50 bg-amber-soft/70'
+                    : 'border-stone-border bg-white'
+                }`}
+              >
+                <p
+                  class={`text-[11px] font-semibold uppercase tracking-[0.12em] ${
+                    g.severity === 'critical' ? 'text-amber' : 'text-pine'
+                  }`}
+                >
+                  {g.severity === 'critical' ? '▲ Critical Safety Guardrail' : 'Field Handling Guardrail'}
+                </p>
+                <h3 class="mt-1 font-editorial text-sm font-semibold text-ink">{g.title}</h3>
+                <p class="mt-1 text-xs leading-relaxed text-ink-muted">{g.detail}</p>
+              </div>
+            ))}
+          </section>
+        );
+      })()}
+
       {/* Main Two-Column Recipe Body (Ingredients + Method) */}
       <div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 print-columns">
         {/* Ingredients Column */}
@@ -466,7 +508,10 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
                   <button
                     type="button"
                     key={s}
-                    onClick={() => setScale(s)}
+                    onClick={() => {
+                      setScale(s);
+                      setRecipeScale(props.slug, s);
+                    }}
                     aria-pressed={scale === s}
                     class={`rounded px-2 py-1 text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
                       scale === s ? 'bg-pine text-canvas' : 'text-ink-muted hover:text-ink'
@@ -543,6 +588,30 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
                 Butchery &amp; Thermal Note
               </p>
               <p class="mt-1 text-xs leading-relaxed text-ink">{props.fieldNote}</p>
+            </div>
+
+            {/* Stateful Field Tool Deep Links */}
+            <div class="mt-4 grid grid-cols-1 gap-2 no-print">
+              <a
+                href={buildBrineUrl({
+                  species: props.species,
+                  weightLbs: (props.meatWeightLbs || 1.5) * scale,
+                  recipeTitle: props.title,
+                })}
+                class="flex items-center justify-between rounded-md border border-stone-border bg-canvas px-3 py-2 text-xs font-semibold text-ink hover:border-pine hover:text-pine transition-colors"
+              >
+                <span>
+                  Open in Brine Calculator ({((props.meatWeightLbs || 1.5) * scale).toFixed(1).replace(/\.0$/, '')} lb)
+                </span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a
+                href={buildThermalUrl(props.species, props.title)}
+                class="flex items-center justify-between rounded-md border border-stone-border bg-canvas px-3 py-2 text-xs font-semibold text-ink hover:border-amber hover:text-amber transition-colors"
+              >
+                <span>Check {props.species} Thermal Safety</span>
+                <span aria-hidden="true">→</span>
+              </a>
             </div>
           </div>
         </aside>

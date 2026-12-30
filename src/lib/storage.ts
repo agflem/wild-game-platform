@@ -4,6 +4,7 @@ const KEYS = {
   UNIT_SYSTEM: 'fe_unit_system',
   COOK_ENV: 'fe_cook_env',
   RECIPE_BOX: 'fe_recipe_box',
+  RECIPE_SCALES: 'fe_recipe_scales',
 } as const;
 
 export type CookEnv = 'modern' | 'campfire';
@@ -78,4 +79,59 @@ export function toggleRecipeInBox(slug: string): boolean {
     // Ignore
   }
   return saved;
+}
+
+export function getRecipeScales(): Record<string, number> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(KEYS.RECIPE_SCALES);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function getRecipeScale(slug: string): number {
+  const scales = getRecipeScales();
+  const val = scales[slug];
+  return typeof val === 'number' && [0.5, 1, 2, 4].includes(val) ? val : 1;
+}
+
+export function setRecipeScale(slug: string, scale: number): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const current = getRecipeScales();
+    current[slug] = scale;
+    localStorage.setItem(KEYS.RECIPE_SCALES, JSON.stringify(current));
+    window.dispatchEvent(new CustomEvent('fe:scale-change', { detail: { slug, scale } }));
+  } catch {
+    // Ignore
+  }
+}
+
+export function suggestBrineMode(species: string): 'wet-salt' | 'buttermilk' | 'acid-marinade' {
+  if (species === 'Waterfowl') return 'buttermilk';
+  if (species === 'Upland Birds' || species === 'Freshwater Fish') return 'wet-salt';
+  return 'acid-marinade';
+}
+
+export function buildBrineUrl(opts: {
+  species: string;
+  weightLbs: number;
+  recipeTitle: string;
+}): string {
+  const params = new URLSearchParams({
+    species: opts.species,
+    weight: String(Math.min(12, Math.max(0.5, Math.round(opts.weightLbs * 2) / 2))),
+    mode: suggestBrineMode(opts.species),
+    recipe: opts.recipeTitle,
+  });
+  return `/guides?${params.toString()}#brining`;
+}
+
+export function buildThermalUrl(species: string, recipeTitle?: string): string {
+  const params = new URLSearchParams({ species });
+  if (recipeTitle) params.set('recipe', recipeTitle);
+  return `/guides?${params.toString()}#thermal`;
 }

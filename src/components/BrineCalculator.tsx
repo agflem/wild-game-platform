@@ -1,4 +1,5 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { getStoredUnitSystem, setStoredUnitSystem } from '../lib/storage';
 
 type BrineMode = 'wet-salt' | 'buttermilk' | 'acid-marinade';
 
@@ -38,14 +39,41 @@ export default function BrineCalculator() {
   const [mode, setMode] = useState<BrineMode>('wet-salt');
   const [weightLbs, setWeightLbs] = useState<number>(2);
   const [unit, setUnit] = useState<'imperial' | 'metric'>('imperial');
+  const [contextBanner, setContextBanner] = useState<{ recipe: string; species: string } | null>(null);
+
+  useEffect(() => {
+    setUnit(getStoredUnitSystem());
+
+    const params = new URLSearchParams(window.location.search);
+    const paramWeight = parseFloat(params.get('weight') || '');
+    if (!Number.isNaN(paramWeight) && paramWeight >= 0.5 && paramWeight <= 12) {
+      setWeightLbs(Math.round(paramWeight * 2) / 2);
+    }
+    const paramMode = params.get('mode') as BrineMode | null;
+    if (paramMode && ['wet-salt', 'buttermilk', 'acid-marinade'].includes(paramMode)) {
+      setMode(paramMode);
+    }
+    const paramRecipe = params.get('recipe');
+    const paramSpecies = params.get('species');
+    if (paramRecipe || paramSpecies) {
+      setContextBanner({
+        recipe: paramRecipe || '',
+        species: paramSpecies || '',
+      });
+    }
+  }, []);
+
+  const handleUnitChange = (next: 'imperial' | 'metric') => {
+    setUnit(next);
+    setStoredUnitSystem(next);
+  };
 
   const weightGrams = weightLbs * 453.592;
   const activePreset = PRESETS.find((p) => p.id === mode) || PRESETS[0];
 
-  // Calculations
-  const waterMl = Math.round(weightGrams * 1.0); // 1:1 water to meat weight for full submersion
-  const saltGrams = Math.round(waterMl * 0.05); // 5% brine
-  const sugarGrams = Math.round(waterMl * 0.025); // 2.5% brown sugar
+  const waterMl = Math.round(weightGrams * 1.0);
+  const saltGrams = Math.round(waterMl * 0.05);
+  const sugarGrams = Math.round(waterMl * 0.025);
 
   const buttermilkMl = Math.round(weightGrams * 0.55);
   const buttermilkSaltGrams = Math.round(weightGrams * 0.012);
@@ -64,6 +92,26 @@ export default function BrineCalculator() {
 
   return (
     <div class="rounded-lg border border-stone-border bg-white p-5 sm:p-6">
+      {contextBanner && (
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-pine/30 bg-pine-soft/70 px-3.5 py-2.5 text-xs text-pine">
+          <span>
+            <strong>Pre-loaded from Recipe:</strong>{' '}
+            {contextBanner.recipe || contextBanner.species}
+            {contextBanner.recipe && contextBanner.species ? ` (${contextBanner.species})` : ''}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setContextBanner(null);
+              window.history.replaceState({}, '', '/guides#brining');
+            }}
+            class="font-semibold underline cursor-pointer"
+          >
+            Clear
+          </button>
+        </div>
+      )}
+
       <div class="flex flex-wrap items-start justify-between gap-4 border-b border-stone-border pb-4">
         <div>
           <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-pine">
@@ -77,7 +125,7 @@ export default function BrineCalculator() {
         <div class="inline-flex rounded-md border border-stone-border bg-canvas p-0.5" role="group" aria-label="Calculator units">
           <button
             type="button"
-            onClick={() => setUnit('imperial')}
+            onClick={() => handleUnitChange('imperial')}
             class={`rounded px-2.5 py-1 text-xs font-semibold cursor-pointer ${
               unit === 'imperial' ? 'bg-ink text-canvas' : 'text-ink-muted hover:text-ink'
             }`}
@@ -86,7 +134,7 @@ export default function BrineCalculator() {
           </button>
           <button
             type="button"
-            onClick={() => setUnit('metric')}
+            onClick={() => handleUnitChange('metric')}
             class={`rounded px-2.5 py-1 text-xs font-semibold cursor-pointer ${
               unit === 'metric' ? 'bg-ink text-canvas' : 'text-ink-muted hover:text-ink'
             }`}

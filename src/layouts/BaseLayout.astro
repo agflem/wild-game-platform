@@ -38,6 +38,7 @@ const currentPath = Astro.url.pathname;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="application/rss+xml" title="Field & Ember Wild Game Recipes" href="/rss.xml" />
     <title>{title}</title>
     <meta name="description" content={description} />
 
@@ -129,19 +130,45 @@ const currentPath = Astro.url.pathname;
     </main>
 
     <footer class="mt-20 border-t border-stone-border bg-canvas-subtle/60 no-print">
-      <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div>
-          <p class="font-editorial text-lg font-semibold text-ink">Field &amp; Ember</p>
-          <p class="mt-1 text-sm text-ink-muted">
-            Butchery-informed wild game recipes for open-flame campfires and modern kitchens. Zero clutter.
-          </p>
+      <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <!-- Methodology & Trust Signals -->
+        <div class="grid grid-cols-1 gap-6 pb-8 border-b border-stone-border sm:grid-cols-3 text-xs leading-relaxed text-ink-muted">
+          <div>
+            <p class="font-semibold uppercase tracking-[0.12em] text-pine">Probe &amp; Resting Protocol</p>
+            <p class="mt-1.5">
+              Insert a calibrated instant-read thermometer horizontally into the thickest center, avoiding bone and skillet floors. Pull lean loins and duck breasts 3–5°F below target and rest 5–8 minutes on a warm board.
+            </p>
+          </div>
+          <div>
+            <p class="font-semibold uppercase tracking-[0.12em] text-amber">Parasite &amp; Curing Standards</p>
+            <p class="mt-1.5">
+              Wild omnivores (bear, wild boar) require 165°F (74°C) minimum throughout to eliminate freeze-resistant Trichinella. Weigh Prague Powder #1 at 0.25% of meat weight for cold-smoked or cured game.
+            </p>
+          </div>
+          <div>
+            <p class="font-semibold uppercase tracking-[0.12em] text-ink">Regional Harvest Disclaimer</p>
+            <p class="mt-1.5">
+              Follow local wildlife agency advisories for Chronic Wasting Disease (CWD) testing, lead-fragmentation trimming, and freshwater fish consumption limits in your harvest zone.
+            </p>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-5 text-sm text-ink-muted">
-          <a href="/" class="hover:text-pine transition-colors">Recipe Index</a>
-          <a href="/guides#brining" class="hover:text-pine transition-colors">Brine Calculator</a>
-          <a href="/guides#thermal" class="hover:text-pine transition-colors">Thermal Matrix</a>
-          <a href="/box" class="hover:text-pine transition-colors">Field Recipe Box</a>
-          <a href="/sitemap-index.xml" class="hover:text-pine transition-colors">Sitemap</a>
+
+        <div class="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="font-editorial text-lg font-semibold text-ink">Field &amp; Ember</p>
+            <p class="mt-1 text-sm text-ink-muted">
+              Butchery-informed wild game recipes for open-flame campfires and modern kitchens.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-5 text-sm text-ink-muted">
+            <a href="/" class="hover:text-pine transition-colors">Recipe Index</a>
+            <a href="/guides#brining" class="hover:text-pine transition-colors">Brine Calculator</a>
+            <a href="/guides#thermal" class="hover:text-pine transition-colors">Thermal Matrix</a>
+            <a href="/box" class="hover:text-pine transition-colors">Field Recipe Box</a>
+            <a href="/changelog" class="hover:text-pine transition-colors">Changelog</a>
+            <a href="/rss.xml" class="hover:text-amber transition-colors">RSS Feed</a>
+            <a href="/sitemap-index.xml" class="hover:text-pine transition-colors">Sitemap</a>
+          </div>
         </div>
       </div>
     </footer>
