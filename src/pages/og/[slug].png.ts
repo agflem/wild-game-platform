@@ -154,7 +154,7 @@ export const GET: APIRoute = async ({ props }) => {
                         type: 'span',
                         props: {
                           style: { fontWeight: 600, color: '#2D4F38' },
-                          children: `Pull: ${data.pullTempF}°F → ${data.targetTempF}°F`,
+                          children: `Pull ${data.pullTempF}°F / Target ${data.targetTempF}°F`,
                         },
                       },
                       {

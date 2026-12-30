@@ -57,10 +57,10 @@ export default function BrineCalculator() {
   const fmtVol = (ml: number) =>
     unit === 'metric' ? `${ml} ml` : `${(ml / 236.588).toFixed(2).replace(/\.?0+$/, '')} cups`;
 
-  const fmtMass = (g: number) =>
+  const fmtMass = (g: number, label = 'tbsp kosher') =>
     unit === 'metric'
       ? `${g} g`
-      : `${(g / 15).toFixed(1).replace(/\.0$/, '')} tbsp kosher (${g}g)`;
+      : `${(g / 15).toFixed(1).replace(/\.0$/, '')} ${label} (${g}g)`;
 
   return (
     <div class="rounded-lg border border-stone-border bg-white p-5 sm:p-6">
@@ -152,7 +152,7 @@ export default function BrineCalculator() {
             </div>
             <div class="rounded-md border border-stone-border bg-canvas p-3.5">
               <p class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Brown Sugar (Optional)</p>
-              <p class="mt-1 text-lg font-semibold tabular-nums text-ink">{fmtMass(sugarGrams)}</p>
+              <p class="mt-1 text-lg font-semibold tabular-nums text-ink">{fmtMass(sugarGrams, 'tbsp')}</p>
             </div>
           </>
         )}
