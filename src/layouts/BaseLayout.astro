@@ -25,7 +25,7 @@ const {
   canonicalPath = Astro.url.pathname,
 } = Astro.props;
 
-const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://wild-game-platform.pages.dev';
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://mywildgame.com';
 const canonicalUrl = `${siteUrl}${canonicalPath}`;
 const fullOgImage = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
 const currentPath = Astro.url.pathname;

@@ -1,0 +1,57 @@
+name: Generate and Publish Weekly Recipe
+
+on:
+  workflow_dispatch:
+    inputs:
+      trigger_source:
+        description: 'Execution context (cloudflare-worker-cron or manual)'
+        required: false
+        default: 'manual'
+      topic_hint:
+        description: 'Optional species/cut/method focus for this week'
+        required: false
+        default: ''
+
+jobs:
+  generate-and-commit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      published: ${{ steps.commit.outputs.changes_detected }}
+    steps:
+      - name: Checkout codebase
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Execute Weekly Recipe Generation Engine
+        run: node scripts/generate-weekly-recipe.mjs
+        env:
+          AI_SERVICE_KEY: ${{ secrets.AI_SERVICE_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TOPIC_HINT: ${{ github.event.inputs.topic_hint }}
+          TRIGGER_SOURCE: ${{ github.event.inputs.trigger_source }}
+
+      - name: Validate generated recipe against Zod schema & build
+        run: npm run check && npm run build
+
+      - name: Commit and push weekly recipe
+        id: commit
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: 'chore(content): publish weekly wild game recipe'
+          file_pattern: 'src/content/recipes/*.mdx prompts/*.json'
+
+  deploy-production:
+    needs: generate-and-commit
+    if: needs.generate-and-commit.outputs.published == 'true'
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit

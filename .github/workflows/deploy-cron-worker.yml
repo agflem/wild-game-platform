@@ -1,0 +1,23 @@
+name: Deploy Cloudflare Cron Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workers/cron-dispatcher/**'
+  workflow_dispatch:
+
+jobs:
+  deploy-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy wild-game-recipe-cron Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: workers/cron-dispatcher
+          command: deploy

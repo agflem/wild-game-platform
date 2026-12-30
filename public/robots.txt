@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://wild-game-platform.pages.dev/sitemap-index.xml
+Sitemap: https://mywildgame.com/sitemap-index.xml

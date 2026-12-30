@@ -178,7 +178,7 @@ export const GET: APIRoute = async ({ props }) => {
                   type: 'span',
                   props: {
                     style: { color: '#57534E', fontSize: '20px' },
-                    children: 'wild-game-platform.pages.dev',
+                    children: 'mywildgame.com',
                   },
                 },
               ],

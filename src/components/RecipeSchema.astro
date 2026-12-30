@@ -37,7 +37,7 @@ const {
   steps,
 } = Astro.props;
 
-const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://wild-game-platform.pages.dev';
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://mywildgame.com';
 const absUrl = (path: string) => (path.startsWith('http') ? path : `${siteUrl}${path}`);
 
 const schema = {

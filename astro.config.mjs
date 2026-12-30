@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://wild-game-platform.pages.dev',
+  site: 'https://mywildgame.com',
   output: 'static',
   compressHTML: true,
   integrations: [
