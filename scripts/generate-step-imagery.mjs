@@ -3,14 +3,14 @@
  * High-Resolution Step-by-Step Culinary Photography Generator
  *
  * Scans src/content/recipes/*.mdx, finds every missing `miseImage` and `step.image`,
- * generates bespoke 4:3 Modern Field Journal editorial photographs via Google Imagen 3
- * (with Gemini image fallback), optimizes to 1280px WebP, and writes paths + alt-text
- * cleanly back into each MDX file.
+ * generates bespoke 4:3 Modern Field Journal editorial photographs via Gemini 3 Pro Image
+ * (with automatic fallback to Gemini 3.1 Flash Image / 2.5 Flash Image), optimizes to
+ * crisp 4:3 1280x960 WebP, and writes paths + alt-text cleanly back into each MDX file.
  *
  * Usage:
  *   node scripts/generate-step-imagery.mjs --dry-run
  *   GEMINI_API_KEY=... node scripts/generate-step-imagery.mjs --recipe=braised-elk-shanks
- *   GEMINI_API_KEY=... node scripts/generate-step-imagery.mjs --limit=20
+ *   GEMINI_API_KEY=... node scripts/generate-step-imagery.mjs --concurrency=3
  */
 
 import { execFileSync } from 'node:child_process';
@@ -23,9 +23,22 @@ const DRY_RUN = process.argv.includes('--dry-run');
 
 const recipeArg = process.argv.find((a) => a.startsWith('--recipe='))?.split('=')[1] || '';
 const limitArg = Number(process.argv.find((a) => a.startsWith('--limit='))?.split('=')[1] || 0);
+const concurrencyArg = Math.max(
+  1,
+  Math.min(6, Number(process.argv.find((a) => a.startsWith('--concurrency='))?.split('=')[1] || 3))
+);
+const modelArg = process.argv.find((a) => a.startsWith('--model='))?.split('=')[1] || '';
+
+const MODEL_CHAIN = modelArg
+  ? [modelArg, 'gemini-3.1-flash-image', 'gemini-2.5-flash-image']
+  : ['gemini-3-pro-image', 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'];
 
 const STYLE_DIRECTION =
-  'Modern Field Journal editorial culinary photography, crisp natural north-window daylight or authentic outdoor camp light, weathered pale oak butcher block and matte cast iron, Kinfolk editorial aesthetic, shallow depth of field, ultra-sharp, zero text, zero watermark';
+  'Modern Field Journal editorial culinary photography, crisp natural north-window daylight or authentic outdoor camp light, weathered pale oak butcher block and seasoned matte black cast iron, Kinfolk editorial aesthetic, shallow depth of field, ultra-sharp focus on food textures, zero text, zero labels, zero watermark';
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
 
 function parseFrontmatterSummary(raw) {
   const get = (key) => {
@@ -40,7 +53,6 @@ function parseFrontmatterSummary(raw) {
   const primaryHeat = get('primaryHeat');
   const hasMise = /^miseImage:/m.test(raw);
 
-  // Extract steps block
   const stepsMatch = raw.match(/^steps:\n([\s\S]*?)(?=^\w+:)/m);
   const steps = [];
   if (stepsMatch) {
@@ -52,7 +64,7 @@ function parseFrontmatterSummary(raw) {
       const visualCue = (block.match(/visualCue:\s*"([^"]*)"/) || [])[1] || '';
       const hasImage = /^\s+image:/m.test(block);
       if (num) {
-        steps.push({ num, title: stepTitle, modern, visualCue, hasImage, rawBlock: block });
+        steps.push({ num, title: stepTitle, modern, visualCue, hasImage });
       }
     }
   }
@@ -60,63 +72,102 @@ function parseFrontmatterSummary(raw) {
 }
 
 async function generateImageBytes(apiKey, prompt) {
-  // Prefer Imagen 3 for photorealistic editorial photography
-  const imagenUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(
-    apiKey
-  )}`;
-  const res = await fetch(imagenUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      instances: [{ prompt }],
-      parameters: {
-        sampleCount: 1,
-        aspectRatio: '4:3',
-        personGeneration: 'allow_adult',
-      },
-    }),
-  });
+  let lastError = null;
 
-  if (res.ok) {
-    const data = await res.json();
-    const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
-    if (b64) return Buffer.from(b64, 'base64');
+  for (const model of MODEL_CHAIN) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
+      apiKey
+    )}`;
+
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const body = {
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseModalities: ['IMAGE'],
+          imageConfig: { aspectRatio: '4:3' },
+        },
+      };
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        const part = data?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+        if (part) {
+          return { bytes: Buffer.from(part.inlineData.data, 'base64'), model };
+        }
+        lastError = new Error(`Model ${model} returned no inline image data`);
+        break;
+      }
+
+      const errText = await res.text();
+      lastError = new Error(`${model} HTTP ${res.status}: ${errText.slice(0, 240)}`);
+
+      // If aspectRatio config is unsupported on a model, retry once without imageConfig
+      if (res.status === 400 && /imageConfig|aspectRatio/i.test(errText)) {
+        const resPlain = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { responseModalities: ['IMAGE'] },
+          }),
+        });
+        if (resPlain.ok) {
+          const data = await resPlain.json();
+          const part = data?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+          if (part) return { bytes: Buffer.from(part.inlineData.data, 'base64'), model };
+        }
+        break;
+      }
+
+      if (res.status === 429 || res.status === 503 || res.status === 500) {
+        const backoff = attempt * 3500 + Math.floor(Math.random() * 1000);
+        console.warn(`  [${model}] HTTP ${res.status} (attempt ${attempt}/3); retrying in ${backoff}ms...`);
+        await sleep(backoff);
+        continue;
+      }
+
+      // Non-retryable error on this model -> try next model in chain
+      break;
+    }
   }
 
-  // Fallback to Gemini native image generation model
-  const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(
-    apiKey
-  )}`;
-  const res2 = await fetch(geminiUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { responseModalities: ['IMAGE'] },
-    }),
-  });
-
-  if (!res2.ok) {
-    throw new Error(`Image generation failed (${res.status} / ${res2.status}): ${await res2.text()}`);
-  }
-  const data2 = await res2.json();
-  const part = data2?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
-  if (!part) throw new Error('No image bytes returned from Gemini image model');
-  return Buffer.from(part.inlineData.data, 'base64');
+  throw lastError || new Error('All image models failed');
 }
 
 function saveAsOptimizedWebp(rawBytes, outWebpPath) {
   mkdirSync(IMG_DIR, { recursive: true });
-  const tmpPath = `${outWebpPath}.tmp.png`;
+  const tmpPath = `${outWebpPath}.${process.pid}.${Date.now()}.tmp`;
   writeFileSync(tmpPath, rawBytes);
   try {
     execFileSync('python3', [
       '-c',
-      `from PIL import Image; img=Image.open("${tmpPath}"); img.thumbnail((1280,1280), Image.Resampling.LANCZOS); img.save("${outWebpPath}", "WEBP", quality=84, method=6)`,
+      `from PIL import Image, ImageOps
+img = Image.open("${tmpPath}").convert("RGB")
+img = ImageOps.fit(img, (1280, 960), method=Image.Resampling.LANCZOS)
+img.save("${outWebpPath}", "WEBP", quality=84, method=6)`,
     ]);
   } finally {
     if (existsSync(tmpPath)) unlinkSync(tmpPath);
   }
+}
+
+// Per-file mutex so concurrent image workers update MDX safely
+const fileLocks = new Map();
+async function updateMdxSafe(fullPath, mutator) {
+  const prev = fileLocks.get(fullPath) || Promise.resolve();
+  const next = prev.then(() => {
+    const mdx = readFileSync(fullPath, 'utf8');
+    const updated = mutator(mdx);
+    writeFileSync(fullPath, updated, 'utf8');
+  });
+  fileLocks.set(fullPath, next.catch(() => {}));
+  await next;
 }
 
 async function main() {
@@ -140,7 +191,7 @@ async function main() {
         outRel: `/images/recipes/${slug}-mise.webp`,
         outAbs: resolve(IMG_DIR, `${slug}-mise.webp`),
         alt: `Mise en place for ${meta.title}: raw trimmed ${meta.subspecies || meta.species} ${meta.cut.toLowerCase()} beside measured seasonings and aromatics on pale oak butcher block`,
-        prompt: `Overhead editorial culinary photography of mise en place for ${meta.title}: raw trimmed ${meta.subspecies || meta.species} ${meta.cut}, measured coarse kosher salt, fresh herbs, and aromatics arranged neatly in small stoneware pinch bowls on a pale oak butcher block. ${STYLE_DIRECTION}.`,
+        prompt: `Overhead 4:3 editorial culinary photography of mise en place for ${meta.title}: raw trimmed ${meta.subspecies || meta.species} ${meta.cut}, measured coarse kosher salt, fresh herbs, and aromatics arranged neatly in small handmade stoneware pinch bowls on a pale oak butcher block. ${STYLE_DIRECTION}.`,
       });
     }
 
@@ -155,7 +206,7 @@ async function main() {
           outRel: `/images/recipes/${slug}-step-${s.num}.webp`,
           outAbs: resolve(IMG_DIR, `${slug}-step-${s.num}.webp`),
           alt: `${meta.title} — ${s.title}: ${s.visualCue}`,
-          prompt: `Close-up editorial action food photography illustrating step "${s.title}" of ${meta.title} (${meta.species} ${meta.cut}, ${meta.primaryHeat}, ${meta.environment}). Action: ${s.modern} Key visual doneness cue: ${s.visualCue}. ${STYLE_DIRECTION}.`,
+          prompt: `Close-up 4:3 editorial action food photography illustrating step "${s.title}" of ${meta.title} (${meta.species} ${meta.cut}, ${meta.primaryHeat}, ${meta.environment}). Action: ${s.modern} Key visual doneness cue: ${s.visualCue}. ${STYLE_DIRECTION}.`,
         });
       }
     }
@@ -177,35 +228,60 @@ async function main() {
 
   const apiKey = process.env.GEMINI_API_KEY || process.env.AI_SERVICE_KEY;
   if (!apiKey) {
-    throw new Error('Missing GEMINI_API_KEY (or AI_SERVICE_KEY). Export it or pass via GitHub Secrets.');
+    throw new Error('Missing GEMINI_API_KEY (or AI_SERVICE_KEY).');
   }
 
+  let cursor = 0;
   let completed = 0;
-  for (const job of planned) {
-    console.log(`[${completed + 1}/${planned.length}] Generating ${job.outRel}...`);
-    const bytes = await generateImageBytes(apiKey, job.prompt);
-    saveAsOptimizedWebp(bytes, job.outAbs);
+  let failed = 0;
 
-    let mdx = readFileSync(job.fullPath, 'utf8');
-    if (job.kind === 'mise') {
-      mdx = mdx.replace(
-        /^(heroAlt:\s*"[^"]*"\n)/m,
-        `$1miseImage: ${JSON.stringify(job.outRel)}\nmiseAlt: ${JSON.stringify(job.alt)}\n`
-      );
-    } else {
-      const stepRe = new RegExp(
-        `(  - step: ${job.stepNum}\\n[\\s\\S]*?    visualCue: "[^"]*"\\n)`
-      );
-      mdx = mdx.replace(
-        stepRe,
-        `$1    image: ${JSON.stringify(job.outRel)}\n    imageAlt: ${JSON.stringify(job.alt)}\n`
-      );
+  async function worker() {
+    while (true) {
+      const idx = cursor++;
+      if (idx >= planned.length) return;
+      const job = planned[idx];
+      try {
+        // Reuse existing generated file on disk if a previous run was interrupted before MDX write
+        let usedModel = 'cached';
+        if (!existsSync(job.outAbs)) {
+          const res = await generateImageBytes(apiKey, job.prompt);
+          saveAsOptimizedWebp(res.bytes, job.outAbs);
+          usedModel = res.model;
+        }
+
+        await updateMdxSafe(job.fullPath, (mdx) => {
+          if (job.kind === 'mise') {
+            if (/^miseImage:/m.test(mdx)) return mdx;
+            return mdx.replace(
+              /^(heroAlt:\s*"[^"]*"\n)/m,
+              `$1miseImage: ${JSON.stringify(job.outRel)}\nmiseAlt: ${JSON.stringify(job.alt)}\n`
+            );
+          } else {
+            const stepRe = new RegExp(
+              `(  - step: ${job.stepNum}\\n[\\s\\S]*?    visualCue: "[^"]*"\\n)`
+            );
+            const match = mdx.match(stepRe);
+            if (!match) throw new Error(`Could not locate step ${job.stepNum} in ${job.slug}`);
+            if (/^\s+image:/m.test(match[0])) return mdx;
+            return mdx.replace(
+              stepRe,
+              `$1    image: ${JSON.stringify(job.outRel)}\n    imageAlt: ${JSON.stringify(job.alt)}\n`
+            );
+          }
+        });
+
+        completed++;
+        console.log(`[${completed}/${planned.length}] ✓ ${job.outRel} (${usedModel})`);
+      } catch (err) {
+        failed++;
+        console.error(`[FAIL] ${job.outRel}: ${err.message}`);
+      }
     }
-    writeFileSync(job.fullPath, mdx, 'utf8');
-    completed += 1;
   }
 
-  console.log(`Done! Generated and wired ${completed} high-resolution WebP photographs.`);
+  await Promise.all(Array.from({ length: concurrencyArg }, () => worker()));
+  console.log(`Finished batch: ${completed} succeeded, ${failed} failed out of ${planned.length}.`);
+  if (failed > 0) process.exit(1);
 }
 
 main().catch((err) => {
