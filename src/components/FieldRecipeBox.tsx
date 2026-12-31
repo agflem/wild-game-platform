@@ -178,12 +178,21 @@ export default function FieldRecipeBox({ allRecipes }: Props) {
 
                 {/* Stateful Utility Tool Deep Links */}
                 <div class="mt-3 flex flex-wrap gap-1.5">
-                  <a
-                    href={brineHref}
-                    class="rounded border border-stone-border bg-canvas px-2 py-1 text-[11px] font-medium text-ink hover:border-pine hover:text-pine transition-colors"
-                  >
-                    Brine Calc ({formatWeightDisplay(scaledWeight, unitSystem)}) →
-                  </a>
+                  {r.species === 'Foraged & Wild Edibles' ? (
+                    <a
+                      href="/guides#foraging"
+                      class="rounded border border-stone-border bg-canvas px-2 py-1 text-[11px] font-medium text-ink hover:border-pine hover:text-pine transition-colors"
+                    >
+                      Foraging Safety Guide →
+                    </a>
+                  ) : (
+                    <a
+                      href={brineHref}
+                      class="rounded border border-stone-border bg-canvas px-2 py-1 text-[11px] font-medium text-ink hover:border-pine hover:text-pine transition-colors"
+                    >
+                      Brine Calc ({formatWeightDisplay(scaledWeight, unitSystem)}) →
+                    </a>
+                  )}
                   <a
                     href={thermalHref}
                     class="rounded border border-stone-border bg-canvas px-2 py-1 text-[11px] font-medium text-ink hover:border-amber hover:text-amber transition-colors"

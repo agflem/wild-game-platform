@@ -43,12 +43,14 @@ const recipes = defineCollection({
     pubDate: z.coerce.date(),
     species: z.enum([
       'Venison',
+      'Moose',
       'Elk',
       'Waterfowl',
       'Upland Birds',
       'Small Game',
       'Freshwater Fish',
       'Big Game / Omnivore',
+      'Foraged & Wild Edibles',
     ]),
     subspecies: z.string(),
     cut: z.string(),
@@ -58,6 +60,7 @@ const recipes = defineCollection({
       'Trim & Ground',
       'Whole Carcass / Bird',
       'Fillets',
+      'Foraged / Fungi & Greens',
     ]),
     environment: z.enum(['Open Flame / Wild', 'Modern Kitchen', 'Dual-Mode']),
     primaryHeat: z.enum([
@@ -107,6 +110,8 @@ const recipes = defineCollection({
           'nitrite-cure',
           'parasite-fish',
           'carryover-lean',
+          'foraging-id',
+          'fiddlehead-boil',
         ])
       )
       .optional(),

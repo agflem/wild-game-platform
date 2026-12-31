@@ -1,11 +1,13 @@
 export const SPECIES_OPTIONS = [
   'Venison',
+  'Moose',
   'Elk',
   'Waterfowl',
   'Upland Birds',
   'Small Game',
   'Freshwater Fish',
   'Big Game / Omnivore',
+  'Foraged & Wild Edibles',
 ] as const;
 
 export const CUT_CATEGORY_OPTIONS = [
@@ -14,6 +16,7 @@ export const CUT_CATEGORY_OPTIONS = [
   'Trim & Ground',
   'Whole Carcass / Bird',
   'Fillets',
+  'Foraged / Fungi & Greens',
 ] as const;
 
 export const ENVIRONMENT_OPTIONS = [

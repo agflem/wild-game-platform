@@ -25,23 +25,53 @@ const fatRatios = [
     notes: 'Light lipid boost prevents chalky texture without pooling grease in simmering sauces.',
   },
 ];
+const foragingProtocols = [
+  {
+    title: 'Ostrich Fern Fiddleheads (Matteuccia struthiopteris)',
+    season: 'Late April – Late May · River Floodplains (NB, QC, ON, MB)',
+    severity: 'critical',
+    protocol:
+      'Identify by the deep U-shaped inner stem groove, smooth green stem, and papery brown scales (never fuzzy/woolly bracken stems). Health Canada mandates washing thoroughly and boiling in a generous pot of salted water for a full 15 minutes (or steaming 10–12 minutes), then discarding the cooking water before sautéing. Raw or undercooked fiddleheads cause severe gastrointestinal illness.',
+  },
+  {
+    title: 'Boreal True Morels (Morchella spp.) & Golden Chanterelles',
+    season: 'May – June (Morels) · July – October (Chanterelles)',
+    severity: 'critical',
+    protocol:
+      'Slice every morel lengthwise from tip to base: true morels are completely hollow inside with honeycomb pits; toxic false morels (Gyromitra) have cottony chambered interiors and brain-like lobes. Golden chanterelles feature forked, blunt false gills that run down the stem and peel like string cheese. Always cook all wild mushrooms thoroughly at high heat—never serve raw.',
+  },
+  {
+    title: 'Wild Leeks / Ramps (Allium tricoccum)',
+    season: 'Late April – May · Sugar Maple Hardwoods (QC, ON, Maritimes)',
+    severity: 'caution',
+    protocol:
+      'Wild leek colonies take 5–7 years to mature from seed and are legally protected in Quebec (strict personal possession limits; commercial harvest prohibited). Follow the one-leaf rule: snip only a single leaf per plant with a sharp knife, leaving the second leaf and underground bulb completely intact so the patch regenerates.',
+  },
+  {
+    title: 'Spruce Tips, Haskap & Hand-Parched Manoomin (Wild Rice)',
+    season: 'May (Spruce Tips) · June–July (Haskap/Saskatoons) · Sept (Manoomin)',
+    severity: 'info',
+    protocol:
+      'Pinch bright neon-green spring spruce tips sparingly across multiple branches so you never stunt new growth—avoid ornamental yew (Taxus), which is toxic. Source authentic Canadian lake Manoomin (Zizania palustris) from Indigenous or northern harvesters in Northwestern Ontario and Manitoba; hand-parched grey-green kernels cook in 25–30 minutes rather than the 50+ minutes required by dark cultivated paddy rice.',
+  },
+];
 ---
 
 <BaseLayout
-  title="Canadian Field Guides: Brining, Thermal Safety & Yields — Field & Ember"
-  description="Metric salt brine calculators, buttermilk soak ratios, Health Canada thermal safety matrix in Celsius, and wild game fat-blend ratios."
+  title="Canadian Field Guides: Brining, Thermal Safety & Foraging — Field & Ember"
+  description="Metric salt brine calculators, Health Canada thermal safety matrix in Celsius, fat-blend ratios, and Canadian foraging safety protocols."
 >
   <div class="mx-auto max-w-5xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12" data-pagefind-body>
     <header class="border-b border-stone-border pb-8">
       <p class="text-xs font-semibold uppercase tracking-[0.16em] text-pine">
-        Canadian Field Reference &amp; Butchery Standards
+        Canadian Field Reference &amp; Foraging Standards
       </p>
       <h1 class="mt-2 font-editorial text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
-        Brining, Thermal Precision &amp; Fat Ratios
+        Brining, Thermal Precision &amp; Foraging Safety
       </h1>
       <p class="mt-3 max-w-2xl text-base leading-relaxed text-ink-muted">
-        Canadian wild game behaves fundamentally differently than grain-fed supermarket meat. Use these
-        metric reference tools to manage myoglobin, lock in moisture, and hit exact pull temperatures in Celsius.
+        Canadian wild game and boreal wild edibles demand field-tested technique. Use these metric
+        reference tools to manage myoglobin, hit exact Celsius pull temperatures, and forage safely across Canada.
       </p>
       <div class="mt-5 flex flex-wrap gap-2">
         <a href="#brining" class="rounded-md border border-stone-border bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:border-pine hover:text-pine">
@@ -52,6 +82,9 @@ const fatRatios = [
         </a>
         <a href="#fat-ratios" class="rounded-md border border-stone-border bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:border-pine hover:text-pine">
           3. Supplemental Fat Ratios
+        </a>
+        <a href="#foraging" class="rounded-md border border-stone-border bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:border-pine hover:text-pine">
+          4. Canadian Foraging Safety &amp; Calendar
         </a>
       </div>
     </header>
@@ -73,7 +106,7 @@ const fatRatios = [
         <p class="mt-2 text-sm text-ink-muted max-w-3xl">
           Baseline Health Canada &amp; CFIA guidelines prioritize instant pathogen kill across all species,
           whereas lean cervid loins and puddle duck breasts turn dry and livery well before 71°C.
-          Always respect strict 74°C+ thresholds on Canadian omnivores (black bear and wild boar).
+          Always respect strict 74°C+ thresholds on Canadian omnivores (black bear and wild boar) and the 15-minute boil on fiddleheads.
         </p>
       </div>
       <ThermalMatrix />
@@ -102,6 +135,45 @@ const fatRatios = [
               {item.ratio}
             </p>
             <p class="mt-2.5 text-sm leading-relaxed text-ink-muted">{item.notes}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Section 4: Canadian Foraging Safety & Seasonal Calendar -->
+    <section id="foraging" class="mt-14 scroll-mt-24">
+      <div class="mb-4">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber">
+          Boreal &amp; Hardwood Wild Edibles · Health Canada Standards
+        </p>
+        <h2 class="mt-1 font-editorial text-2xl font-semibold text-ink sm:text-3xl">
+          Canadian Foraging Safety &amp; Seasonal Calendar
+        </h2>
+        <p class="mt-2 text-sm text-ink-muted max-w-3xl">
+          Never consume any wild mushroom, fern, or plant without 100% positive identification from a
+          regional field guide or local mycological society. Harvest sustainably on legal public or permitted land,
+          and respect provincial conservation rules (including Quebec&apos;s legal protections on wild leeks).
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {foragingProtocols.map((item) => (
+          <div
+            class={`rounded-lg border p-5 ${
+              item.severity === 'critical'
+                ? 'border-amber/40 bg-amber-soft/45'
+                : 'border-stone-border bg-white'
+            }`}
+          >
+            <p
+              class={`text-[11px] font-semibold uppercase tracking-[0.12em] ${
+                item.severity === 'critical' ? 'text-amber' : 'text-pine'
+              }`}
+            >
+              {item.season}
+            </p>
+            <h3 class="mt-1 font-editorial text-lg font-semibold text-ink">{item.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-muted">{item.protocol}</p>
           </div>
         ))}
       </div>

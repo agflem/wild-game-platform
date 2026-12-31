@@ -3,7 +3,9 @@ export type SafetyFlag =
   | 'lead-shot'
   | 'nitrite-cure'
   | 'parasite-fish'
-  | 'carryover-lean';
+  | 'carryover-lean'
+  | 'foraging-id'
+  | 'fiddlehead-boil';
 
 export interface SafetyGuardrail {
   id: SafetyFlag;
@@ -29,6 +31,22 @@ export const SAFETY_GUARDRAILS: Record<SafetyFlag, SafetyGuardrail> = {
     title: 'Curing Salt & Low-Temp Smoke Safety (Prague Powder #1)',
     detail:
       'Weigh Prague Powder #1 (6.25% sodium nitrite) strictly at 0.25% of meat weight (2.5 g per kg) to prevent botulism during low-temperature smoking. Maintain refrigerator cure temperatures between 1°C and 3°C (34–38°F).',
+  },
+  'fiddlehead-boil': {
+    id: 'fiddlehead-boil',
+    severity: 'critical',
+    badge: 'Boil 15m (Health Canada)',
+    title: 'Mandatory Fiddlehead Boil Before Sautéing (Health Canada)',
+    detail:
+      'Never eat raw or undercooked ostrich fern fiddleheads (Matteuccia struthiopteris). Per Health Canada, wash thoroughly in several changes of cold water and boil for 15 minutes (or steam 10–12 minutes), discarding the cooking water before sautéing.',
+  },
+  'foraging-id': {
+    id: 'foraging-id',
+    severity: 'caution',
+    badge: '100% Positive Wild ID',
+    title: 'Wild Mushroom & Plant Identification + Sustainable Harvest',
+    detail:
+      'Never consume any wild mushroom (especially true morels vs. toxic false morels) unless positively identified by an experienced forager. Always cook wild fungi thoroughly, and harvest wild leeks (ramps) sustainably—take only a single leaf per bulb in protected provinces like Quebec.',
   },
   'parasite-fish': {
     id: 'parasite-fish',
@@ -65,7 +83,9 @@ export function resolveSafetyFlags(
     return explicit.map((id) => SAFETY_GUARDRAILS[id]).filter(Boolean);
   }
   const inferred: SafetyFlag[] = [];
-  if (species === 'Big Game / Omnivore') {
+  if (species === 'Foraged & Wild Edibles') {
+    inferred.push('foraging-id');
+  } else if (species === 'Big Game / Omnivore') {
     inferred.push('trichinella', 'lead-shot');
   } else if (species === 'Freshwater Fish') {
     inferred.push('parasite-fish');

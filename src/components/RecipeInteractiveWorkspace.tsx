@@ -693,19 +693,29 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
 
             {/* Stateful Field Tool Deep Links */}
             <div class="mt-4 grid grid-cols-1 gap-2 no-print">
-              <a
-                href={buildBrineUrl({
-                  species: props.species,
-                  weightLbs: (props.meatWeightLbs || 1.5) * scale,
-                  recipeTitle: props.title,
-                })}
-                class="flex items-center justify-between rounded-md border border-stone-border bg-canvas px-3 py-2 text-xs font-semibold text-ink hover:border-pine hover:text-pine transition-colors"
-              >
-                <span>
-                  Open in Brine Calculator ({formatWeightDisplay((props.meatWeightLbs || 1.5) * scale, unitSystem)})
-                </span>
-                <span aria-hidden="true">→</span>
-              </a>
+              {props.species === 'Foraged & Wild Edibles' ? (
+                <a
+                  href="/guides#foraging"
+                  class="flex items-center justify-between rounded-md border border-stone-border bg-canvas px-3 py-2 text-xs font-semibold text-ink hover:border-pine hover:text-pine transition-colors"
+                >
+                  <span>Canadian Foraging Safety Guide</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              ) : (
+                <a
+                  href={buildBrineUrl({
+                    species: props.species,
+                    weightLbs: (props.meatWeightLbs || 1.5) * scale,
+                    recipeTitle: props.title,
+                  })}
+                  class="flex items-center justify-between rounded-md border border-stone-border bg-canvas px-3 py-2 text-xs font-semibold text-ink hover:border-pine hover:text-pine transition-colors"
+                >
+                  <span>
+                    Open in Brine Calculator ({formatWeightDisplay((props.meatWeightLbs || 1.5) * scale, unitSystem)})
+                  </span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              )}
               <a
                 href={buildThermalUrl(props.species, props.title)}
                 class="flex items-center justify-between rounded-md border border-stone-border bg-canvas px-3 py-2 text-xs font-semibold text-ink hover:border-amber hover:text-amber transition-colors"

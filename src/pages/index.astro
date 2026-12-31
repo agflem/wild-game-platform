@@ -34,8 +34,8 @@ const summaries: RecipeSummary[] = allRecipes.map((entry) => ({
 ---
 
 <BaseLayout
-  title="Field & Ember — Canadian Wild Game Recipe Platform"
-  description="Butchery-informed Canadian wild game recipes in Celsius and metric—engineered for boreal camps, Shield shore lunches, and modern kitchens."
+  title="Field & Ember — Canadian Wild Game & Foraging Recipe Platform"
+  description="Butchery-informed Canadian wild game, boreal foraging, and heritage camp recipes in Celsius and metric—engineered for northern camps, Shield shore lunches, and modern kitchens."
 >
   <div class="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-6 sm:pt-12">
     <!-- Minimalist Canadian Field Journal Masthead -->
@@ -43,15 +43,15 @@ const summaries: RecipeSummary[] = allRecipes.map((entry) => ({
       <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div class="max-w-2xl">
           <p class="text-xs font-semibold uppercase tracking-[0.16em] text-pine">
-            Canadian Field-to-Table Index · {summaries.length} Cut-Mapped Wild Game Recipes (°C · Metric)
+            Canadian Field-to-Table Index · {summaries.length} Wild Game, Foraging &amp; Heritage Recipes (°C · Metric)
           </p>
           <h1 class="mt-2 font-editorial text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
-            Canadian wild game recipes built for the butcher block, home kitchen, and camp stove.
+            Canadian wild game, boreal foraging &amp; camp recipes built for the butcher block and fire.
           </h1>
           <p class="mt-3 text-base leading-relaxed text-ink-muted">
-            From Shield shore lunches and boreal hunt camps to prairie flyways—zero life stories. Every recipe
-            maps to anatomical cuts with metric salt ratios, Health Canada thermal targets in Celsius, and
-            dual-mode heat cues for hardwood coals or modern ranges.
+            From moose camps, Shield pickerel shore lunches, and spring fiddlehead-and-morel harvests to
+            Quebec tourtière and prairie pemmican—zero life stories. Every recipe ships with metric ratios,
+            Health Canada thermal targets in Celsius, and dual-mode heat cues.
           </p>
         </div>
 
@@ -67,6 +67,12 @@ const summaries: RecipeSummary[] = allRecipes.map((entry) => ({
             class="inline-flex items-center gap-2 rounded-md border border-stone-border bg-white px-3.5 py-2 text-sm font-medium text-ink hover:border-pine hover:text-pine transition-colors"
           >
             Thermal Matrix (°C)
+          </a>
+          <a
+            href="/guides#foraging"
+            class="inline-flex items-center gap-2 rounded-md border border-stone-border bg-white px-3.5 py-2 text-sm font-medium text-ink hover:border-pine hover:text-pine transition-colors"
+          >
+            Foraging Safety
           </a>
         </div>
       </div>

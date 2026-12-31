@@ -52,9 +52,12 @@ const schema = {
   totalTime: toIsoDuration(prepTime + cookTime),
   recipeYield: `${servings} servings`,
   recipeCategory: 'Main Course',
-  recipeCuisine: 'Canadian Wild Game',
+  recipeCuisine:
+    species === 'Foraged & Wild Edibles' ? 'Canadian Foraged & Boreal' : 'Canadian Wild Game',
   keywords: `${species}, ${cut}, Canadian wild game recipe, field to table, metric`,
-  recipeIngredient: ingredients.map((ing) => formatIngredientLine(ing, 1, 'metric')),
+  recipeIngredient: ingredients.map((ing) =>
+    localizeTemps(formatIngredientLine(ing, 1, 'metric'), 'metric')
+  ),
   recipeInstructions: steps.map((s) => ({
     '@type': 'HowToStep',
     position: s.step,
