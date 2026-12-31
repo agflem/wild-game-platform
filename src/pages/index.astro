@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FilterableRecipeGrid, { type RecipeSummary } from '../components/FilterableRecipeGrid';
+import { SPECIES_OPTIONS } from '../lib/taxonomy';
 
 const allRecipes = (await getCollection('recipes')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
@@ -31,56 +32,208 @@ const summaries: RecipeSummary[] = allRecipes.map((entry) => ({
   heroImage: entry.data.heroImage,
   heroAlt: entry.data.heroAlt,
 }));
+
+const speciesDirectory = SPECIES_OPTIONS.map((sp) => {
+  const matching = summaries.filter((r) => r.species === sp);
+  return {
+    name: sp,
+    count: matching.length,
+    href: `/?species=${encodeURIComponent(sp)}`,
+    highlights: matching
+      .slice(0, 2)
+      .map((r) => r.cut)
+      .join(' · '),
+  };
+}).filter((s) => s.count > 0);
+
+const faqs = [
+  {
+    q: 'What internal temperature (°C) should Canadian venison, moose, and elk be cooked to?',
+    a: 'For whole-muscle prime loins and backstrap, pull at 52–53°C (125–128°F) for a 54–56°C medium-rare finish after resting. Ground game, burgers, and tourtière fillings must reach 71°C (160°F), while collagen-rich shanks, necks, and shoulder roasts braise to 93–96°C.',
+  },
+  {
+    q: 'Why must ostrich fern fiddleheads be boiled for 15 minutes?',
+    a: 'Health Canada mandates washing ostrich fern fiddleheads thoroughly and boiling them in plenty of salted water for a full 15 minutes—discarding the cooking water—before sautéing. Raw or undercooked fiddleheads contain natural compounds that cause severe foodborne illness.',
+  },
+  {
+    q: 'Does freezing kill Trichinella in Canadian black bear or wild boar?',
+    a: 'No. Northern and Arctic strains of Trichinella nativa found in Canadian black bear survive home deep-freezing. Always cook bear and wild boar cuts to at least 74°C (165°F) throughout, verified in the thickest centre with an instant-read thermometer.',
+  },
+  {
+    q: 'How do you keep lean wild game burgers and sausages from drying out?',
+    a: 'Trim waxy wild cervid tallow cleanly before grinding and blend lean venison, moose, or elk with clean domestic fat: 80/20 (pork fat or beef suet) for burgers and 70/30 pork back fat for fresh or smoked sausages, keeping the meat near 0°C while grinding.',
+  },
+];
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://mywildgame.com';
+
+const homeSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${siteUrl}/#organization`,
+      name: 'Field & Ember Canada',
+      url: `${siteUrl}/`,
+      logo: `${siteUrl}/favicon.svg`,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}/#website`,
+      url: `${siteUrl}/`,
+      name: 'Field & Ember Canada — Wild Game & Foraging Recipes',
+      inLanguage: 'en-CA',
+      publisher: { '@id': `${siteUrl}/#organization` },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${siteUrl}/?species={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
+    {
+      '@type': 'CollectionPage',
+      '@id': `${siteUrl}/#homepage`,
+      url: `${siteUrl}/`,
+      name: `Canadian Wild Game & Foraging Recipe Index (${summaries.length} Recipes)`,
+      description:
+        'Butchery-informed Canadian wild game, boreal foraging, and camp recipes in Celsius and metric—venison, moose, elk, pickerel, waterfowl, fiddleheads, morels, and tourtière.',
+      inLanguage: 'en-CA',
+      isPartOf: { '@id': `${siteUrl}/#website` },
+      mainEntity: {
+        '@type': 'ItemList',
+        name: 'Canadian Wild Game & Foraging Recipes',
+        numberOfItems: summaries.length,
+        itemListElement: summaries.map((r, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: r.title,
+          url: `${siteUrl}/recipes/${r.slug}/`,
+          image: `${siteUrl}${r.heroImage}`,
+        })),
+      },
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${siteUrl}/#faq`,
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    },
+  ],
+};
 ---
 
 <BaseLayout
-  title="Field & Ember — Canadian Wild Game & Foraging Recipe Platform"
-  description="Butchery-informed Canadian wild game, boreal foraging, and heritage camp recipes in Celsius and metric—engineered for northern camps, Shield shore lunches, and modern kitchens."
+  title="Canadian Wild Game & Foraging Recipes (°C / Metric) — Field & Ember"
+  description={`${summaries.length} tested Canadian wild game, boreal foraging, and camp recipes in Celsius & metric: venison, moose, elk, pickerel, duck, fiddleheads, morels & tourtière.`}
+  ogImage="/images/recipes/venison-backstrap-hero.webp"
+  ogImageAlt="Field & Ember Canada — Wild Game & Boreal Foraging Recipes"
 >
-  <div class="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-6 sm:pt-12">
-    <!-- Minimalist Canadian Field Journal Masthead -->
-    <section class="border-b border-stone-border pb-8">
-      <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-        <div class="max-w-2xl">
-          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-pine">
-            Canadian Field-to-Table Index · {summaries.length} Wild Game, Foraging &amp; Heritage Recipes (°C · Metric)
-          </p>
-          <h1 class="mt-2 font-editorial text-3xl font-semibold tracking-tight text-ink sm:text-5xl">
-            Canadian wild game, boreal foraging &amp; camp recipes built for the butcher block and fire.
-          </h1>
-          <p class="mt-3 text-base leading-relaxed text-ink-muted">
-            From moose camps, Shield pickerel shore lunches, and spring fiddlehead-and-morel harvests to
-            Quebec tourtière and prairie pemmican—zero life stories. Every recipe ships with metric ratios,
-            Health Canada thermal targets in Celsius, and dual-mode heat cues.
-          </p>
-        </div>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(homeSchema)} />
 
-        <div class="flex flex-wrap gap-2.5">
+  <div class="w-full px-4 pt-6 pb-14 sm:px-6 lg:px-10 2xl:px-14 sm:pt-10">
+    <!-- Full-Width Canadian Field Journal Masthead -->
+    <section class="border-b border-stone-border pb-7">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-pine">
+          Canadian Field-to-Table Index · {summaries.length} Wild Game, Boreal Foraging &amp; Heritage Camp Recipes (°C · Metric)
+        </p>
+        <div class="flex flex-wrap items-center gap-2">
           <a
             href="/guides#brining"
-            class="inline-flex items-center gap-2 rounded-md border border-stone-border bg-white px-3.5 py-2 text-sm font-medium text-ink hover:border-pine hover:text-pine transition-colors"
+            class="inline-flex items-center gap-1.5 rounded-md border border-stone-border bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:border-pine hover:text-pine transition-colors"
           >
             Metric Brine Calculator
           </a>
           <a
             href="/guides#thermal"
-            class="inline-flex items-center gap-2 rounded-md border border-stone-border bg-white px-3.5 py-2 text-sm font-medium text-ink hover:border-pine hover:text-pine transition-colors"
+            class="inline-flex items-center gap-1.5 rounded-md border border-stone-border bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:border-pine hover:text-pine transition-colors"
           >
             Thermal Matrix (°C)
           </a>
           <a
             href="/guides#foraging"
-            class="inline-flex items-center gap-2 rounded-md border border-stone-border bg-white px-3.5 py-2 text-sm font-medium text-ink hover:border-pine hover:text-pine transition-colors"
+            class="inline-flex items-center gap-1.5 rounded-md border border-stone-border bg-white px-3 py-1.5 text-xs font-semibold text-ink hover:border-pine hover:text-pine transition-colors"
           >
-            Foraging Safety
+            Foraging Safety Guide
           </a>
         </div>
       </div>
+
+      <h1 class="mt-3 font-editorial text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl leading-[1.12] [text-wrap:balance]">
+        Canadian wild game, boreal foraging &amp; camp recipes built for the butcher block, home kitchen, and open fire.
+      </h1>
+
+      <p class="mt-3.5 text-base lg:text-lg leading-relaxed text-ink-muted [text-wrap:pretty]">
+        From northern moose camps, Canadian Shield pickerel shore lunches, and spring fiddlehead-and-morel harvests to
+        Quebec tourtière and prairie pemmican—zero life stories. Every recipe maps to anatomical cuts with exact metric
+        salt ratios, Health Canada thermal targets in Celsius, and dual-mode heat cues for hardwood coals or modern ranges.
+      </p>
     </section>
 
-    <!-- Multi-Dimensional Filterable Recipe Grid -->
-    <div class="mt-8">
+    <!-- Multi-Dimensional Full-Width Filterable Recipe Grid -->
+    <div class="mt-6">
       <FilterableRecipeGrid client:load recipes={summaries} />
     </div>
+
+    <!-- Crawlable Canadian Species & Harvest Directory (SEO Internal Linking) -->
+    <section aria-labelledby="species-directory-heading" class="mt-16 border-t border-stone-border pt-10">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-pine">
+            Cut-Mapped Canadian Harvest Directory
+          </p>
+          <h2 id="species-directory-heading" class="mt-1 font-editorial text-2xl font-semibold text-ink sm:text-3xl">
+            Browse Recipes by Canadian Wild Game Species &amp; Foraged Edibles
+          </h2>
+        </div>
+        <a href="/guides" class="text-sm font-semibold text-pine hover:underline shrink-0">
+          View All Brining, Thermal &amp; Foraging Guides →
+        </a>
+      </div>
+
+      <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        {speciesDirectory.map((sp) => (
+          <a
+            href={sp.href}
+            class="group flex flex-col justify-between rounded-lg border border-stone-border bg-white p-4 hover:border-pine transition-colors"
+          >
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-editorial text-base font-semibold text-ink group-hover:text-pine transition-colors">
+                {sp.name}
+              </h3>
+              <span class="rounded-full bg-pine-soft px-2 py-0.5 text-[11px] font-semibold tabular-nums text-pine">
+                {sp.count}
+              </span>
+            </div>
+            <p class="mt-1.5 text-xs text-ink-muted line-clamp-1">{sp.highlights}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Canadian Wild Game & Foraging Field FAQ (Matches FAQPage Schema) -->
+    <section aria-labelledby="field-faq-heading" class="mt-14 border-t border-stone-border pt-10">
+      <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber">
+        Health Canada Thermal &amp; Foraging Quick Reference
+      </p>
+      <h2 id="field-faq-heading" class="mt-1 font-editorial text-2xl font-semibold text-ink sm:text-3xl">
+        Canadian Wild Game &amp; Foraging Frequently Asked Questions
+      </h2>
+
+      <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {faqs.map((item) => (
+          <article class="rounded-lg border border-stone-border bg-white p-5">
+            <h3 class="font-editorial text-base font-semibold leading-snug text-ink">{item.q}</h3>
+            <p class="mt-2 text-xs leading-relaxed text-ink-muted">{item.a}</p>
+          </article>
+        ))}
+      </div>
+    </section>
   </div>
 </BaseLayout>

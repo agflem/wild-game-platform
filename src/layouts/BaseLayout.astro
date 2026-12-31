@@ -13,20 +13,23 @@ interface Props {
   title: string;
   description?: string;
   ogImage?: string;
+  ogImageAlt?: string;
   ogType?: 'website' | 'article';
   canonicalPath?: string;
 }
 
 const {
   title,
-  description = 'Field-to-table wild game recipes engineered for open-flame camp cooking and modern kitchens. Zero clutter, Cook Mode first.',
+  description = 'Field-to-table Canadian wild game and boreal foraging recipes in Celsius and metric—engineered for open-flame camp cooking and modern kitchens.',
   ogImage = '/images/recipes/venison-backstrap-hero.webp',
+  ogImageAlt = 'Field & Ember Canada — Wild Game & Foraging Recipes',
   ogType = 'website',
   canonicalPath = Astro.url.pathname,
 } = Astro.props;
 
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://mywildgame.com';
-const canonicalUrl = `${siteUrl}${canonicalPath}`;
+const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+const canonicalUrl = `${siteUrl}${normalizedPath}`;
 const fullOgImage = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
 const currentPath = Astro.url.pathname;
 ---
@@ -36,22 +39,34 @@ const currentPath = Astro.url.pathname;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#2D4F38" />
+    <meta name="author" content="Field & Ember Canada" />
+    <meta name="geo.region" content="CA" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en-CA" href={canonicalUrl} />
+    <link rel="alternate" hreflang="x-default" href={canonicalUrl} />
     <link rel="alternate" type="application/rss+xml" title="Field & Ember Canadian Wild Game Recipes" href="/rss.xml" />
     <title>{title}</title>
     <meta name="description" content={description} />
 
-    <!-- Open Graph -->
+    <!-- Open Graph & Social SEO -->
+    <meta property="og:site_name" content="Field & Ember Canada" />
+    <meta property="og:locale" content="en_CA" />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={fullOgImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={fullOgImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     <!-- Google Analytics / Tag Manager -->
     <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-T8L24HQX"></script>
@@ -72,7 +87,7 @@ const currentPath = Astro.url.pathname;
     </a>
 
     <header class="sticky top-0 z-30 border-b border-stone-border bg-canvas/95 backdrop-blur-sm no-print">
-      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+      <div class="w-full flex items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-10 2xl:px-14">
         <a href="/" class="group flex items-baseline gap-2.5 focus:outline-none">
           <span class="inline-flex h-7 w-7 items-center justify-center rounded-md bg-pine text-canvas text-xs font-semibold tracking-tight">
             FE
@@ -125,12 +140,12 @@ const currentPath = Astro.url.pathname;
       </div>
     </header>
 
-    <main id="main-content" class="flex-1">
+    <main id="main-content" class="flex-1 w-full">
       <slot />
     </main>
 
     <footer class="mt-20 border-t border-stone-border bg-canvas-subtle/60 no-print">
-      <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div class="w-full px-4 py-12 sm:px-6 lg:px-10 2xl:px-14">
         <!-- Methodology & Trust Signals -->
         <div class="grid grid-cols-1 gap-6 pb-8 border-b border-stone-border sm:grid-cols-3 text-xs leading-relaxed text-ink-muted">
           <div>
@@ -157,13 +172,14 @@ const currentPath = Astro.url.pathname;
           <div>
             <p class="font-editorial text-lg font-semibold text-ink">Field &amp; Ember · Canada</p>
             <p class="mt-1 text-sm text-ink-muted">
-              Butchery-informed Canadian wild game recipes in Celsius &amp; metric for boreal camps and home kitchens.
+              Butchery-informed Canadian wild game &amp; foraging recipes in Celsius &amp; metric for boreal camps and home kitchens.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-5 text-sm text-ink-muted">
             <a href="/" class="hover:text-pine transition-colors">Recipe Index</a>
             <a href="/guides#brining" class="hover:text-pine transition-colors">Brine Calculator</a>
             <a href="/guides#thermal" class="hover:text-pine transition-colors">Thermal Matrix</a>
+            <a href="/guides#foraging" class="hover:text-pine transition-colors">Foraging Safety</a>
             <a href="/box" class="hover:text-pine transition-colors">Field Recipe Box</a>
             <a href="/changelog" class="hover:text-pine transition-colors">Changelog</a>
             <a href="/rss.xml" class="hover:text-amber transition-colors">RSS Feed</a>

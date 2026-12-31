@@ -248,7 +248,7 @@ export default function FilterableRecipeGrid({ recipes }: Props) {
 
         {/* Collapsible Secondary Facets, Season & Sort Drawer */}
         {drawerOpen && (
-          <div class="mt-3.5 pt-3.5 border-t border-stone-border grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="mt-3.5 pt-3.5 border-t border-stone-border grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             <label class="block">
               <span class="block text-[11px] font-medium uppercase tracking-wider text-ink-muted mb-1">
                 Harvest Season
@@ -392,7 +392,7 @@ export default function FilterableRecipeGrid({ recipes }: Props) {
         </div>
       </div>
 
-      {/* Recipe Grid */}
+      {/* Full-Width Responsive Recipe Grid */}
       {filtered.length === 0 ? (
         <div class="mt-8 rounded-lg border border-stone-border bg-white p-10 text-center">
           <p class="font-editorial text-xl font-semibold text-ink">No matching recipes</p>
@@ -408,10 +408,10 @@ export default function FilterableRecipeGrid({ recipes }: Props) {
           </button>
         </div>
       ) : (
-        <div class="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {filtered.map((r, idx) => {
             const isSaved = savedSlugs.includes(r.slug);
-            const isLcpCandidate = idx < 2;
+            const isLcpCandidate = idx < 4;
             const guardrails = resolveSafetyFlags(r.species, r.cutCategory, r.safetyFlags);
             const criticalGuardrail = guardrails.find((g) => g.severity === 'critical');
 
@@ -465,10 +465,10 @@ export default function FilterableRecipeGrid({ recipes }: Props) {
                   </button>
                 </a>
 
-                <div class="flex flex-1 flex-col p-4 sm:p-5">
+                <div class="flex flex-1 flex-col p-4">
                   <div class="flex items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                    <span>{r.cut}</span>
-                    <span>{r.harvestSeason || r.primaryHeat}</span>
+                    <span class="truncate">{r.cut}</span>
+                    <span class="shrink-0">{r.harvestSeason || r.primaryHeat}</span>
                   </div>
 
                   <h2 class="mt-1.5 font-editorial text-lg font-semibold leading-snug text-ink group-hover:text-pine transition-colors">
@@ -486,18 +486,17 @@ export default function FilterableRecipeGrid({ recipes }: Props) {
                     </p>
                   )}
 
-                  <div class="mt-auto pt-4 flex items-center justify-between border-t border-stone-border/70 text-xs tabular-nums text-ink-muted">
-                    <div class="flex items-center gap-3">
-                      <span title="Pull temperature to final carryover target">
+                  <div class="mt-auto pt-3.5 flex items-center justify-between gap-2 border-t border-stone-border/70 text-xs tabular-nums text-ink-muted">
+                    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 min-w-0">
+                      <span class="whitespace-nowrap" title="Pull temperature to final carryover target">
                         <strong class="font-semibold text-ink">Temp:</strong>{' '}
                         {formatThermalSummary(r.pullTempF, r.targetTempF, unitSystem)}
                       </span>
-                      <span>
+                      <span class="whitespace-nowrap">
                         <strong class="font-semibold text-ink">Time:</strong> {formatMinutes(r.prepTime + r.cookTime)}
-                        {r.cureNote ? ` (${r.cureNote})` : ''}
                       </span>
                     </div>
-                    <a href={`/recipes/${r.slug}`} class="font-medium text-pine hover:underline">
+                    <a href={`/recipes/${r.slug}`} class="shrink-0 whitespace-nowrap font-semibold text-pine hover:underline">
                       Cook →
                     </a>
                   </div>

@@ -23,10 +23,12 @@ const metricDescription = localizeTemps(data.description, 'metric');
   title={`${data.title} — Field & Ember Canada`}
   description={metricDescription}
   ogImage={`/og/${entry.id}.png`}
+  ogImageAlt={data.heroAlt}
   ogType="article"
 >
   <RecipeSchema
     slot="head"
+    slug={entry.id}
     title={data.title}
     description={data.description}
     pubDate={data.pubDate}
