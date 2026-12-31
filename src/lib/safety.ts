@@ -17,26 +17,26 @@ export const SAFETY_GUARDRAILS: Record<SafetyFlag, SafetyGuardrail> = {
   trichinella: {
     id: 'trichinella',
     severity: 'critical',
-    badge: '165°F+ Trichinella',
-    title: 'Mandatory Trichinella Thermal Kill (165°F / 74°C+)',
+    badge: '74°C+ Trichinella',
+    title: 'Mandatory Trichinella Thermal Kill (74°C / 165°F+)',
     detail:
-      'Wild omnivores (black bear, feral hog / wild boar) can carry freeze-resistant Trichinella larvae. Freezing does NOT reliably kill wild strains—verify every thick section reaches at least 165°F (74°C) on a calibrated instant-read probe.',
+      'Wild omnivores (black bear, wild boar) in Canada can carry freeze-resistant Arctic Trichinella nativa. Home freezing does NOT reliably kill wild strains—per Health Canada, verify every thick section reaches at least 74°C (165°F) on a calibrated instant-read probe.',
   },
   'nitrite-cure': {
     id: 'nitrite-cure',
     severity: 'critical',
     badge: 'Nitrite Cure Precision',
-    title: 'Curing Salt & Cold-Smoke Safety (Prague Powder #1)',
+    title: 'Curing Salt & Low-Temp Smoke Safety (Prague Powder #1)',
     detail:
-      'Weigh Prague Powder #1 (6.25% sodium nitrite) strictly at 0.25% of meat weight (~1 level tsp per 5 lbs) to prevent botulism during low-temperature smoking. Maintain refrigerator cure temperatures between 34°F and 38°F (1–3°C).',
+      'Weigh Prague Powder #1 (6.25% sodium nitrite) strictly at 0.25% of meat weight (2.5 g per kg) to prevent botulism during low-temperature smoking. Maintain refrigerator cure temperatures between 1°C and 3°C (34–38°F).',
   },
   'parasite-fish': {
     id: 'parasite-fish',
     severity: 'caution',
-    badge: 'Freshwater Parasite Safe',
-    title: 'Freshwater Fish Parasite Protocol (145°F / 63°C)',
+    badge: '63°C Freshwater Safe',
+    title: 'Freshwater Fish Parasite Protocol (63°C / 145°F)',
     detail:
-      'Wild northern pike, walleye, bass, and trout can host freshwater parasites (such as Diphyllobothrium). Cook fillets until opaque and 145°F (63°C) throughout, or freeze at −4°F (−20°C) for 7 days prior to raw/cold preparations.',
+      'Wild Canadian Shield pike, walleye (pickerel), bass, and brook trout can host freshwater parasites (such as Diphyllobothrium). Cook fillets until opaque and 63°C (145°F) throughout, or freeze at −20°C (−4°F) for 7 days prior to raw/cold preparations.',
   },
   'lead-shot': {
     id: 'lead-shot',
@@ -44,7 +44,7 @@ export const SAFETY_GUARDRAILS: Record<SafetyFlag, SafetyGuardrail> = {
     badge: 'Shot & Fragment Check',
     title: 'Lead / Shot & Bullet Fragmentation Awareness',
     detail:
-      'Inspect wound channels closely and trim at least 2 inches around rifle bloodshot when lead-core ammunition is used; feel shotgun-harvested birds and small game thoroughly for stray pellets and pushed-in feathers before cooking.',
+      'Inspect wound channels closely and trim at least 5 cm (2 in) around rifle bloodshot when lead-core ammunition is used; check shotgun-harvested birds and small game thoroughly for non-toxic steel/bismuth pellets and pushed-in feathers before cooking.',
   },
   'carryover-lean': {
     id: 'carryover-lean',
@@ -52,7 +52,7 @@ export const SAFETY_GUARDRAILS: Record<SafetyFlag, SafetyGuardrail> = {
     badge: 'Lean Carryover Window',
     title: 'Ultra-Lean Carryover & Probe Placement',
     detail:
-      'Wild game loins and waterfowl breasts contain <2% intramuscular fat. Insert probe horizontally into the thickest center (away from bone/pan floor), pull 3–5°F early, and rest 5–8 minutes on a warm board to avoid livery dryness.',
+      'Wild cervid loins and waterfowl breasts contain <2% intramuscular fat. Insert probe horizontally into the thickest centre (away from bone/pan floor), pull 2–3°C early, and rest 5–8 minutes on a warm board to prevent livery dryness.',
   },
 };
 

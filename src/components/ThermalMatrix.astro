@@ -2,67 +2,67 @@
 const rows = [
   {
     match: 'Venison,Elk',
-    species: 'Venison, Elk & Antelope (Prime Loins / Backstrap)',
-    usda: '160°F (71°C)',
-    pull: '125–128°F (52–53°C)',
-    target: '130–132°F (54–56°C)',
-    note: 'Extremely lean (<2% IMF). Whole-muscle interior is sterile; exceeding 138°F causes rapid dryness and metallic iron notes.',
+    species: 'Venison, Elk & Moose (Prime Loins / Backstrap)',
+    guideline: '71°C (160°F)',
+    pull: '52–53°C (125–128°F)',
+    target: '54–56°C (130–132°F)',
+    note: 'Extremely lean (<2% IMF). Whole-muscle interior is sterile; exceeding 59°C (138°F) causes rapid dryness and metallic iron notes.',
   },
   {
     match: 'Venison,Elk',
     species: 'Venison & Elk (Ground, Burgers & Pork-Fat Links)',
-    usda: '160°F (71°C)',
-    pull: '155–158°F (68–70°C)',
-    target: '160°F (71°C)',
-    note: 'Grinding distributes surface bacteria throughout. Pull at 158°F for 160°F carryover (or hold ≥155°F for 3+ mins when cured).',
+    guideline: '71°C (160°F)',
+    pull: '68–70°C (155–158°F)',
+    target: '71°C (160°F)',
+    note: 'Grinding distributes surface bacteria throughout. Pull at 70°C for 71°C carryover (or hold ≥68°C for 3+ mins when nitrite-cured).',
   },
   {
     match: 'Venison,Elk',
-    species: 'Venison & Elk (Shank, Neck, Shoulder Braise)',
-    usda: '160°F (71°C)',
-    pull: '203–205°F (95–96°C)',
-    target: '205°F (96°C)',
-    note: 'Collagen-dense cuts require sustained moisture above 195°F to hydrolyze sinew into silk.',
+    species: 'Venison, Elk & Moose (Shank, Neck, Shoulder Braise)',
+    guideline: '71°C (160°F)',
+    pull: '95–96°C (203–205°F)',
+    target: '96°C (205°F)',
+    note: 'Collagen-dense cuts require sustained moisture above 90°C to hydrolyze sinew into silk.',
   },
   {
     match: 'Big Game / Omnivore',
-    species: 'Wild Boar & Black Bear (All Cuts — Critical)',
-    usda: '165°F (74°C)',
-    pull: '165°F min / 200°F braise',
-    target: '165–202°F (74–94°C)',
-    note: 'Strict Trichinella safety threshold. Freezing does NOT reliably kill wild strains—never serve rare or rely on low holds.',
+    species: 'Black Bear & Wild Boar (All Cuts — Critical)',
+    guideline: '74°C (165°F)',
+    pull: '74°C min / 93°C braise',
+    target: '74–94°C (165–202°F)',
+    note: 'Strict Trichinella safety threshold. Freezing does NOT kill freeze-resistant northern Trichinella nativa—never serve rare.',
   },
   {
     match: 'Waterfowl',
-    species: 'Waterfowl (Mallard, Wood Duck, Goose Breast)',
-    usda: '165°F (74°C)',
-    pull: '126–128°F (52–53°C)',
-    target: '130–135°F (54–57°C)',
-    note: 'Dense red migratory pectoral muscle behaves like prime steak; turns livery past 145°F. Cured pastrami is warm-smoked (185°F) to 135°F then chilled.',
+    species: 'Waterfowl (Mallard, Wood Duck, Canada Goose Breast)',
+    guideline: '74°C (165°F)',
+    pull: '52–53°C (126–128°F)',
+    target: '54–57°C (130–135°F)',
+    note: 'Dense red migratory pectoral muscle behaves like prime steak; turns livery past 63°C. Cured pastrami is warm-smoked (85°C) to 57°C then chilled.',
   },
   {
     match: 'Upland Birds',
-    species: 'Upland Birds (Pheasant, Grouse, Wild Turkey Breast)',
-    usda: '165°F (74°C)',
-    pull: '152–160°F (67–71°C)',
-    target: '156–165°F (69–74°C)',
-    note: 'Per USDA FSIS pasteurization tables, holding poultry at 155°F for 48 seconds (or pulling at 160°F with carryover to 165°F) achieves equivalent 7-log10 kill without chalky dryness.',
+    species: 'Upland Birds (Ruffed Grouse, Pheasant, Wild Turkey)',
+    guideline: '74°C (165°F)',
+    pull: '67–71°C (152–160°F)',
+    target: '69–74°C (156–165°F)',
+    note: 'Per pasteurization curves, holding upland breast at 68°C for 48 seconds (or pulling at 71°C with carryover to 74°C) achieves equivalent kill without chalky dryness.',
   },
   {
     match: 'Small Game',
-    species: 'Small Game (Squirrel & Wild Rabbit Braise)',
-    usda: '165°F (74°C)',
-    pull: '190–195°F (88–91°C)',
-    target: '195°F (91°C)',
-    note: 'Athletic wild muscle fibers tighten if boiled—hold a bare simmer until bone-clean.',
+    species: 'Small Game (Snowshoe Hare, Cottontail & Squirrel)',
+    guideline: '74°C (165°F)',
+    pull: '88–91°C (190–195°F)',
+    target: '91°C (195°F)',
+    note: 'Athletic wild muscle fibres tighten if boiled—hold a bare simmer until bone-clean.',
   },
   {
     match: 'Freshwater Fish',
-    species: 'Freshwater Fish (Walleye, Brook Trout, Northern Pike)',
-    usda: '145°F (63°C)',
-    pull: '140–142°F (60–61°C)',
-    target: '145°F (63°C)',
-    note: 'Pull at 142°F so carryover finishes cleanly at 145°F throughout—neutralizing freshwater parasites while preserving flaky moisture.',
+    species: 'Freshwater Fish (Walleye / Pickerel, Brook Trout, Pike)',
+    guideline: '63°C (145°F)',
+    pull: '60–61°C (140–142°F)',
+    target: '63°C (145°F)',
+    note: 'Pull at 61°C so carryover finishes cleanly at 63°C throughout—neutralizing freshwater parasites while preserving flaky moisture.',
   },
 ];
 ---
@@ -70,15 +70,15 @@ const rows = [
 <!-- Pasteurization Curve vs. Peak Readout Explainer -->
 <div class="mb-4 rounded-lg border border-pine/25 bg-pine-soft/50 p-4 text-xs leading-relaxed text-ink">
   <p class="font-semibold uppercase tracking-[0.12em] text-pine">
-    Pasteurization Curves vs. Instant-Kill Peak Readout
+    Health Canada Guidelines: Pasteurization Curves vs. Instant-Kill Peak
   </p>
   <p class="mt-1.5 text-ink-muted">
     Food safety is a function of <strong class="text-ink">temperature and time</strong>, not peak temperature alone.
-    USDA &amp; Health Canada consumer guidelines publish <strong class="text-ink">instantaneous (&lt;1 second) kill peaks</strong>
-    (e.g., 165°F for poultry, 160°F for ground meat, 145°F for fish). Pulling a cut 3–5°F early lets residual
-    <strong class="text-ink">carryover heat</strong> finish the center at target during rest while holding it in the pasteurization
-    zone long enough to match instant-kill safety without drying lean game.
-    <strong class="text-amber">Exception:</strong> Wild boar and black bear must always exceed <strong class="text-ink">165°F (74°C)</strong> throughout for Trichinella.
+    Health Canada &amp; CFIA consumer tables publish <strong class="text-ink">instantaneous (&lt;1 second) kill peaks</strong>
+    (74°C for poultry/wild game birds, 71°C for ground game, 63°C for freshwater fish). Pulling a cut 2–3°C early lets residual
+    <strong class="text-ink">carryover heat</strong> finish the centre at target during rest while holding it in the pasteurization
+    zone without drying lean Canadian wild game.
+    <strong class="text-amber">Exception:</strong> Black bear and wild boar must always exceed <strong class="text-ink">74°C (165°F)</strong> throughout for Trichinella.
   </p>
 </div>
 
@@ -90,12 +90,12 @@ const rows = [
 >
   <table class="field-table" id="thermal-safety-table">
     <caption id="thermal-matrix-caption" class="sr-only">
-      Thermal Safety vs. Culinary Palatability Matrix for Wild Game
+      Health Canada Thermal Safety vs. Culinary Palatability Matrix for Wild Game (Celsius First)
     </caption>
     <thead>
       <tr>
         <th scope="col">Species &amp; Cut</th>
-        <th scope="col">USDA / Health Canada</th>
+        <th scope="col">Health Canada / USDA</th>
         <th scope="col">Pull Temp</th>
         <th scope="col">Target (Carryover)</th>
         <th scope="col">Pasteurization &amp; Culinary Rationale</th>
@@ -105,7 +105,7 @@ const rows = [
       {rows.map((r) => (
         <tr data-species-match={r.match}>
           <th scope="row">{r.species}</th>
-          <td data-label="USDA / Health Canada" class="tabular-nums text-ink-muted">{r.usda}</td>
+          <td data-label="Health Canada / USDA" class="tabular-nums text-ink-muted">{r.guideline}</td>
           <td data-label="Pull Temp" class="tabular-nums font-semibold text-amber">{r.pull}</td>
           <td data-label="Target (Carryover)" class="tabular-nums font-semibold text-pine">{r.target}</td>
           <td data-label="Rationale" class="text-ink-muted">{r.note}</td>

@@ -10,7 +10,7 @@ import {
   toggleRecipeInBox,
 } from '../lib/storage';
 import { formatMinutes } from '../lib/taxonomy';
-import { formatThermalSummary, type UnitSystem } from '../lib/units';
+import { formatThermalSummary, formatWeightDisplay, type UnitSystem } from '../lib/units';
 import type { RecipeSummary } from './FilterableRecipeGrid';
 
 interface Props {
@@ -22,7 +22,7 @@ const SCALES = [0.5, 1, 2, 4] as const;
 export default function FieldRecipeBox({ allRecipes }: Props) {
   const [savedSlugs, setSavedSlugs] = useState<string[]>([]);
   const [scales, setScales] = useState<Record<string, number>>({});
-  const [unitSystem, setUnitSystem] = useState<UnitSystem>('imperial');
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>('metric');
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -71,7 +71,7 @@ export default function FieldRecipeBox({ allRecipes }: Props) {
       <div class="rounded-lg border border-stone-border bg-white p-10 text-center">
         <p class="font-editorial text-2xl font-semibold text-ink">Your Field Recipe Box is empty</p>
         <p class="mt-2 max-w-md mx-auto text-sm text-ink-muted">
-          Bookmark any recipe to save custom batch scaling and pass species &amp; meat weight directly into the Brine Calculator and Thermal Safety Matrix—stored offline in your browser.
+          Bookmark any recipe to save custom batch scaling and pass species &amp; metric meat weight directly into the Brine Calculator and Thermal Safety Matrix—stored offline in your browser.
         </p>
         <a
           href="/"
@@ -94,21 +94,21 @@ export default function FieldRecipeBox({ allRecipes }: Props) {
         <div class="inline-flex rounded-md border border-stone-border bg-canvas p-0.5" role="group" aria-label="Unit system">
           <button
             type="button"
-            onClick={() => handleUnit('imperial')}
-            class={`rounded px-2.5 py-1 text-xs font-semibold cursor-pointer ${
-              unitSystem === 'imperial' ? 'bg-ink text-canvas' : 'text-ink-muted hover:text-ink'
-            }`}
-          >
-            oz / °F
-          </button>
-          <button
-            type="button"
             onClick={() => handleUnit('metric')}
             class={`rounded px-2.5 py-1 text-xs font-semibold cursor-pointer ${
               unitSystem === 'metric' ? 'bg-ink text-canvas' : 'text-ink-muted hover:text-ink'
             }`}
           >
             g / °C
+          </button>
+          <button
+            type="button"
+            onClick={() => handleUnit('imperial')}
+            class={`rounded px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+              unitSystem === 'imperial' ? 'bg-ink text-canvas' : 'text-ink-muted hover:text-ink'
+            }`}
+          >
+            oz / °F
           </button>
         </div>
       </div>
@@ -182,7 +182,7 @@ export default function FieldRecipeBox({ allRecipes }: Props) {
                     href={brineHref}
                     class="rounded border border-stone-border bg-canvas px-2 py-1 text-[11px] font-medium text-ink hover:border-pine hover:text-pine transition-colors"
                   >
-                    Brine Calc ({scaledWeight.toFixed(1).replace(/\.0$/, '')} lb) →
+                    Brine Calc ({formatWeightDisplay(scaledWeight, unitSystem)}) →
                   </a>
                   <a
                     href={thermalHref}

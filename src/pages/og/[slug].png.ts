@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { formatMinutes } from '../../lib/taxonomy';
+import { fToC, localizeTemps } from '../../lib/units';
 
 const frauncesFont = readFileSync(
   resolve(process.cwd(), 'node_modules/@fontsource/fraunces/files/fraunces-latin-600-normal.woff')
@@ -128,7 +129,7 @@ export const GET: APIRoute = async ({ props }) => {
                       color: '#57534E',
                       margin: 0,
                     },
-                    children: data.description,
+                    children: localizeTemps(data.description, 'metric'),
                   },
                 },
               ],
@@ -154,7 +155,7 @@ export const GET: APIRoute = async ({ props }) => {
                         type: 'span',
                         props: {
                           style: { fontWeight: 600, color: '#2D4F38' },
-                          children: `Pull ${data.pullTempF}°F / Target ${data.targetTempF}°F`,
+                          children: `Pull ${fToC(data.pullTempF)}°C / Target ${fToC(data.targetTempF)}°C`,
                         },
                       },
                       {
@@ -178,7 +179,7 @@ export const GET: APIRoute = async ({ props }) => {
                   type: 'span',
                   props: {
                     style: { color: '#57534E', fontSize: '20px' },
-                    children: 'mywildgame.com',
+                    children: 'Canada · mywildgame.com',
                   },
                 },
               ],

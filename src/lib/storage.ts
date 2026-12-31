@@ -10,12 +10,12 @@ const KEYS = {
 export type CookEnv = 'modern' | 'campfire';
 
 export function getStoredUnitSystem(): UnitSystem {
-  if (typeof window === 'undefined') return 'imperial';
+  if (typeof window === 'undefined') return 'metric';
   try {
     const v = localStorage.getItem(KEYS.UNIT_SYSTEM);
-    return v === 'metric' ? 'metric' : 'imperial';
+    return v === 'imperial' ? 'imperial' : 'metric';
   } catch {
-    return 'imperial';
+    return 'metric';
   }
 }
 
@@ -121,9 +121,10 @@ export function buildBrineUrl(opts: {
   weightLbs: number;
   recipeTitle: string;
 }): string {
+  const weightKg = Math.min(5.5, Math.max(0.25, Math.round(opts.weightLbs * 0.453592 * 4) / 4));
   const params = new URLSearchParams({
     species: opts.species,
-    weight: String(Math.min(12, Math.max(0.5, Math.round(opts.weightLbs * 2) / 2))),
+    weightKg: String(weightKg),
     mode: suggestBrineMode(opts.species),
     recipe: opts.recipeTitle,
   });

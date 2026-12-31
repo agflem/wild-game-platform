@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { fToC, localizeTemps } from '../lib/units';
 
 function escapeXml(str: string): string {
   return str
@@ -27,7 +28,7 @@ export const GET: APIRoute = async ({ site }) => {
       <pubDate>${data.pubDate.toUTCString()}</pubDate>
       <category>${escapeXml(data.species)}</category>
       <description>${escapeXml(
-        `${data.description} (${data.species} · ${data.cut} · Pull ${data.pullTempF}°F · ${data.environment})`
+        `${localizeTemps(data.description, 'metric')} (${data.species} · ${data.cut} · Pull ${fToC(data.pullTempF)}°C · ${data.environment})`
       )}</description>
     </item>`;
     })
@@ -36,10 +37,10 @@ export const GET: APIRoute = async ({ site }) => {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Field &amp; Ember — Wild Game Recipe Platform</title>
+    <title>Field &amp; Ember — Canadian Wild Game Recipe Platform</title>
     <link>${siteUrl}/</link>
-    <description>Butchery-informed wild game recipes engineered for open-flame campfires and modern kitchens.</description>
-    <language>en-us</language>
+    <description>Butchery-informed Canadian wild game recipes in Celsius &amp; metric for boreal camps and modern kitchens.</description>
+    <language>en-ca</language>
     <atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml" />
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
 ${items}

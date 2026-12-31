@@ -1,4 +1,4 @@
-export type UnitSystem = 'imperial' | 'metric';
+export type UnitSystem = 'metric' | 'imperial';
 
 export interface IngredientItem {
   qty: number | null;
@@ -33,6 +33,10 @@ export function formatQuantity(val: number): string {
   return Number(val.toFixed(1)).toString();
 }
 
+export function fToC(tempF: number): number {
+  return Math.round(((tempF - 32) * 5) / 9);
+}
+
 export function convertMeasurement(
   qty: number | null,
   unit: string,
@@ -50,7 +54,7 @@ export function convertMeasurement(
     return { displayQty: formatQuantity(scaled), displayUnit: unit };
   }
 
-  // Metric conversions
+  // Canadian Metric conversions (g, kg, ml, L, cm)
   if (u === 'lb' || u === 'lbs') {
     const grams = Math.round(scaled * 453.592);
     if (grams >= 1000) {
@@ -65,17 +69,20 @@ export function convertMeasurement(
   }
 
   if (u === 'cup' || u === 'cups') {
-    const ml = Math.round((scaled * 236.588) / 5) * 5;
+    const ml = Math.round((scaled * 250) / 5) * 5; // Canadian metric cup = 250 ml
+    if (ml >= 1000) {
+      return { displayQty: (ml / 1000).toFixed(2).replace(/\.?0+$/, ''), displayUnit: 'L' };
+    }
     return { displayQty: String(ml), displayUnit: 'ml' };
   }
 
   if (u === 'tbsp') {
-    const ml = Math.round(scaled * 14.787);
+    const ml = Math.round(scaled * 15);
     return { displayQty: String(ml), displayUnit: 'ml' };
   }
 
   if (u === 'tsp') {
-    const ml = Number((scaled * 4.929).toFixed(1));
+    const ml = Number((scaled * 5).toFixed(1).replace(/\.0$/, ''));
     return { displayQty: String(ml), displayUnit: 'ml' };
   }
 
@@ -92,16 +99,15 @@ export function convertMeasurement(
   return { displayQty: formatQuantity(scaled), displayUnit: unit };
 }
 
-export function formatTemp(tempF: number, system: UnitSystem): string {
+export function formatTemp(tempF: number, system: UnitSystem = 'metric'): string {
   if (system === 'imperial') return `${tempF}°F`;
-  const tempC = Math.round(((tempF - 32) * 5) / 9);
-  return `${tempC}°C`;
+  return `${fToC(tempF)}°C`;
 }
 
 export function formatThermalSummary(
   pullTempF: number,
   targetTempF: number,
-  system: UnitSystem
+  system: UnitSystem = 'metric'
 ): string {
   if (pullTempF === targetTempF) {
     return formatTemp(targetTempF, system);
@@ -109,7 +115,50 @@ export function formatThermalSummary(
   return `${formatTemp(pullTempF, system)} → ${formatTemp(targetTempF, system)}`;
 }
 
-export function formatIngredientLine(ing: IngredientItem, scale = 1, system: UnitSystem = 'imperial'): string {
+export function formatWeightDisplay(weightLbs: number, system: UnitSystem = 'metric'): string {
+  if (system === 'imperial') {
+    return `${weightLbs.toFixed(1).replace(/\.0$/, '')} lb`;
+  }
+  const grams = Math.round(weightLbs * 453.592);
+  if (grams >= 1000) {
+    return `${(grams / 1000).toFixed(2).replace(/\.?0+$/, '')} kg`;
+  }
+  return `${Math.round(grams / 5) * 5} g`;
+}
+
+/**
+ * Converts inline Fahrenheit values and ranges in recipe prose (e.g. "125–128°F",
+ * "130°F–132°F", "300°F", "165°F+") into Celsius when viewing in metric mode.
+ */
+export function localizeTemps(text: string, system: UnitSystem = 'metric'): string {
+  if (!text || system === 'imperial') return text;
+
+  // Strip redundant parenthetical Celsius like "129°F (54°C)" first so we don't produce "54°C (54°C)"
+  let out = text.replace(/(\d+)°F\s*\(\d+°C\)/g, '$1°F');
+
+  // Ranges with °F on both sides: "130°F–132°F" or "185°F-200°F"
+  out = out.replace(/(\d+)°F\s*([–-])\s*(\d+)°F(\+?)/g, (_m, a, dash, b, plus) => {
+    return `${fToC(Number(a))}${dash}${fToC(Number(b))}°C${plus}`;
+  });
+
+  // Ranges with °F at end: "125–128°F" or "34-38°F"
+  out = out.replace(/(\d+)\s*([–-])\s*(\d+)°F(\+?)/g, (_m, a, dash, b, plus) => {
+    return `${fToC(Number(a))}${dash}${fToC(Number(b))}°C${plus}`;
+  });
+
+  // Single temperatures: "300°F", "165°F+", "<85°F"
+  out = out.replace(/(\d+)°F(\+?)/g, (_m, a, plus) => {
+    return `${fToC(Number(a))}°C${plus}`;
+  });
+
+  return out;
+}
+
+export function formatIngredientLine(
+  ing: IngredientItem,
+  scale = 1,
+  system: UnitSystem = 'metric'
+): string {
   const { displayQty, displayUnit } = convertMeasurement(ing.qty, ing.unit, scale, system);
   const parts = [displayQty, displayUnit, ing.item].filter(Boolean);
   const base = parts.join(' ');

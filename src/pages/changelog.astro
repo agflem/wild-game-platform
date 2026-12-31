@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { formatMinutes } from '../lib/taxonomy';
+import { fToC } from '../lib/units';
 
 const recipes = (await getCollection('recipes')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
@@ -9,20 +10,20 @@ const recipes = (await getCollection('recipes')).sort(
 ---
 
 <BaseLayout
-  title="Seasonal Drops & Changelog — Field & Ember"
-  description="Release log of seasonal wild game recipe drops, butchery updates, and platform tooling upgrades on mywildgame.com."
+  title="Seasonal Drops & Changelog — Field & Ember Canada"
+  description="Release log of seasonal Canadian wild game recipe drops, metric/Celsius updates, and platform tooling upgrades on mywildgame.com."
 >
   <div class="mx-auto max-w-4xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
     <header class="border-b border-stone-border pb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
         <p class="text-xs font-semibold uppercase tracking-[0.16em] text-pine">
-          Editorial Release Log
+          Editorial Release Log · Canada
         </p>
         <h1 class="mt-2 font-editorial text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
           Seasonal Drops &amp; Changelog
         </h1>
         <p class="mt-2 text-sm text-ink-muted">
-          Every recipe drop validated against Zod thermal &amp; taxonomy schemas. Subscribe via RSS for weekly releases.
+          Every recipe drop validated against Zod thermal &amp; taxonomy schemas in Celsius &amp; metric. Subscribe via RSS for weekly releases.
         </p>
       </div>
       <a
@@ -37,7 +38,10 @@ const recipes = (await getCollection('recipes')).sort(
       <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-pine">Platform Updates</p>
       <ul class="mt-3 space-y-2.5 text-sm text-ink-muted">
         <li>
-          <strong class="text-ink">v1.2 — Catalog Depth &amp; Safety Guardrails:</strong> Expanded index to 20 unique cuts (adding Black Bear, Sous Vide Venison Tenderloin, 70/30 Venison Sausage, 80/20 Elk Smash Burgers, Ruffed Grouse, Northern Pike, Wood Duck, and Venison Heart) with zero photo reuse, collapsible filter drawer, stateful Recipe Box scaling into Brine/Thermal tools, and species-specific parasite/lead/nitrite guardrails.
+          <strong class="text-ink">v1.3 — Canadian Metric Edition (°C Default) &amp; Multi-Photo Step Galleries:</strong> Defaulted all recipes, inline step temperatures, Brine Calculator (kg/g/ml), Health Canada Thermal Matrix, OG cards, RSS, and JSON-LD to Celsius and Canadian metric units (with one-click °F/oz toggle), plus added Visual Process Galleries, full-res Lightbox, and 15 new high-resolution step photographs.
+        </li>
+        <li>
+          <strong class="text-ink">v1.2 — Catalog Depth &amp; Safety Guardrails:</strong> Expanded index to 20 unique cuts (adding Black Bear, Sous Vide Venison Tenderloin, 70/30 Venison Sausage, 80/20 Elk Smash Burgers, Ruffed Grouse, Northern Pike, Wood Duck, and Venison Heart) with zero photo reuse, collapsible filter drawer, stateful Recipe Box scaling, and species-specific parasite/lead/nitrite guardrails.
         </li>
         <li>
           <strong class="text-ink">v1.1 — Automated Weekly Pipeline:</strong> Enabled `mywildgame.com` production deployment on Cloudflare Pages with automated Monday weekly recipe dispatch.
@@ -63,7 +67,7 @@ const recipes = (await getCollection('recipes')).sort(
                 {entry.data.title}
               </a>
               <p class="text-xs text-ink-muted">
-                {entry.data.species} · {entry.data.cut} · {entry.data.environment} · Pull {entry.data.pullTempF}°F ·{' '}
+                {entry.data.species} · {entry.data.cut} · {entry.data.environment} · Pull {fToC(entry.data.pullTempF)}°C ·{' '}
                 {formatMinutes(entry.data.prepTime + entry.data.cookTime)}
               </p>
             </div>

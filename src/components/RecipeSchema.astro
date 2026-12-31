@@ -1,6 +1,6 @@
 ---
 import { toIsoDuration } from '../lib/taxonomy';
-import { formatIngredientLine, type IngredientItem } from '../lib/units';
+import { formatIngredientLine, localizeTemps, type IngredientItem } from '../lib/units';
 
 interface StepData {
   step: number;
@@ -46,20 +46,20 @@ const schema = {
   name: title,
   image: [absUrl(heroImage)],
   datePublished: pubDate.toISOString().split('T')[0],
-  description,
+  description: localizeTemps(description, 'metric'),
   prepTime: toIsoDuration(prepTime),
   cookTime: toIsoDuration(cookTime),
   totalTime: toIsoDuration(prepTime + cookTime),
   recipeYield: `${servings} servings`,
   recipeCategory: 'Main Course',
-  recipeCuisine: 'Wild Game',
-  keywords: `${species}, ${cut}, wild game recipe, field to table`,
-  recipeIngredient: ingredients.map((ing) => formatIngredientLine(ing, 1, 'imperial')),
+  recipeCuisine: 'Canadian Wild Game',
+  keywords: `${species}, ${cut}, Canadian wild game recipe, field to table, metric`,
+  recipeIngredient: ingredients.map((ing) => formatIngredientLine(ing, 1, 'metric')),
   recipeInstructions: steps.map((s) => ({
     '@type': 'HowToStep',
     position: s.step,
-    name: s.title,
-    text: s.modern,
+    name: localizeTemps(s.title, 'metric'),
+    text: localizeTemps(s.modern, 'metric'),
     ...(s.image ? { image: absUrl(s.image) } : {}),
   })),
 };

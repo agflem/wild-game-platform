@@ -131,8 +131,8 @@ async function generateWithGemini(apiKey, existingSlugs, topicHint) {
     apiKey
   )}`;
 
-  const systemPrompt = `You are the senior culinary editor for Field & Ember (mywildgame.com), a Modern Field Journal wild game recipe platform.
-Return ONLY valid JSON matching the exact schema below. Zero autobiographical fluff. Butchery-informed, thermally accurate, with dual-mode Modern Kitchen and Campfire / Open Flame instructions.
+  const systemPrompt = `You are the senior culinary editor for Field & Ember Canada (mywildgame.com), a Canadian Modern Field Journal wild game recipe platform.
+Return ONLY valid JSON matching the exact schema below. Zero autobiographical fluff. Butchery-informed, thermally accurate per Health Canada guidelines, with dual-mode Modern Kitchen and Campfire / Open Flame instructions for Canadian hunters, anglers, and home cooks.
 
 Avoid duplicating any of these existing recipe slugs: ${existingSlugs.join(', ')}.
 ${topicHint ? `Editorial focus requested: ${topicHint}` : 'Choose a distinct seasonal wild game species and cut not yet represented.'}

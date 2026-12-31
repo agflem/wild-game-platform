@@ -13,7 +13,7 @@ import {
   getStoredUnitSystem,
   setStoredUnitSystem,
 } from '../lib/storage';
-import { formatThermalSummary, type UnitSystem } from '../lib/units';
+import { formatThermalSummary, localizeTemps, type UnitSystem } from '../lib/units';
 import { resolveSafetyFlags, type SafetyFlag } from '../lib/safety';
 
 export interface RecipeSummary {
@@ -58,7 +58,7 @@ export default function FilterableRecipeGrid({ recipes }: Props) {
   const [sortBy, setSortBy] = useState<SortKey>('newest');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [savedSlugs, setSavedSlugs] = useState<string[]>([]);
-  const [unitSystem, setUnitSystem] = useState<UnitSystem>('imperial');
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>('metric');
 
   useEffect(() => {
     setSavedSlugs(getRecipeBox());
@@ -226,21 +226,21 @@ export default function FilterableRecipeGrid({ recipes }: Props) {
             <div class="inline-flex rounded-md border border-stone-border bg-canvas p-0.5" role="group" aria-label="Temperature unit">
               <button
                 type="button"
-                onClick={() => handleUnitToggle('imperial')}
-                class={`rounded px-2 py-1 text-[11px] font-semibold cursor-pointer ${
-                  unitSystem === 'imperial' ? 'bg-ink text-canvas' : 'text-ink-muted hover:text-ink'
-                }`}
-              >
-                °F
-              </button>
-              <button
-                type="button"
                 onClick={() => handleUnitToggle('metric')}
                 class={`rounded px-2 py-1 text-[11px] font-semibold cursor-pointer ${
                   unitSystem === 'metric' ? 'bg-ink text-canvas' : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 °C
+              </button>
+              <button
+                type="button"
+                onClick={() => handleUnitToggle('imperial')}
+                class={`rounded px-2 py-1 text-[11px] font-semibold cursor-pointer ${
+                  unitSystem === 'imperial' ? 'bg-ink text-canvas' : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                °F
               </button>
             </div>
           </div>
@@ -476,7 +476,7 @@ export default function FilterableRecipeGrid({ recipes }: Props) {
                   </h2>
 
                   <p class="mt-2 line-clamp-2 text-sm text-ink-muted leading-relaxed">
-                    {r.description}
+                    {localizeTemps(r.description, unitSystem)}
                   </p>
 
                   {criticalGuardrail && (

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   convertMeasurement,
   formatTemp,
+  formatWeightDisplay,
+  localizeTemps,
   type IngredientItem,
   type UnitSystem,
 } from '../lib/units';
@@ -120,7 +122,7 @@ function playChime() {
 
 export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) {
   const [scale, setScale] = useState<number>(1);
-  const [unitSystem, setUnitSystem] = useState<UnitSystem>('imperial');
+  const [unitSystem, setUnitSystem] = useState<UnitSystem>('metric');
   const [cookEnv, setCookEnv] = useState<CookEnv>(
     props.environment === 'Open Flame / Wild' ? 'campfire' : 'modern'
   );
@@ -161,7 +163,12 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
   }
   for (const s of props.steps) {
     if (s.image) {
-      pushPhoto(s.image, s.imageAlt || s.title, `Step ${s.step}: ${s.title}`, s.visualCue);
+      pushPhoto(
+        s.image,
+        s.imageAlt || s.title,
+        `Step ${s.step}: ${s.title}`,
+        localizeTemps(s.visualCue, unitSystem)
+      );
     }
   }
 
@@ -529,19 +536,19 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
         <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 border-t border-stone-border pt-4 text-sm">
           <div class="rounded-md bg-canvas p-3">
             <dt class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Required Vessel</dt>
-            <dd class="mt-1 font-medium text-ink">{activeModeSpec.vessel}</dd>
+            <dd class="mt-1 font-medium text-ink">{localizeTemps(activeModeSpec.vessel, unitSystem)}</dd>
           </div>
           <div class="rounded-md bg-canvas p-3">
             <dt class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Primary Heat Cue</dt>
-            <dd class="mt-1 font-medium text-ink">{activeModeSpec.heatLevel}</dd>
+            <dd class="mt-1 font-medium text-ink">{localizeTemps(activeModeSpec.heatLevel, unitSystem)}</dd>
           </div>
           <div class="rounded-md bg-canvas p-3">
             <dt class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Secondary / Finish Heat</dt>
-            <dd class="mt-1 font-medium text-ink">{activeModeSpec.secondaryHeat}</dd>
+            <dd class="mt-1 font-medium text-ink">{localizeTemps(activeModeSpec.secondaryHeat, unitSystem)}</dd>
           </div>
           <div class="rounded-md bg-canvas p-3">
             <dt class="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Field Adjustment</dt>
-            <dd class="mt-1 text-ink-muted">{activeModeSpec.timingNote}</dd>
+            <dd class="mt-1 text-ink-muted">{localizeTemps(activeModeSpec.timingNote, unitSystem)}</dd>
           </div>
         </dl>
       </section>
@@ -615,16 +622,6 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
               <div class="inline-flex rounded-md border border-stone-border bg-canvas p-0.5" role="group" aria-label="Measurement units">
                 <button
                   type="button"
-                  onClick={() => handleUnitChange('imperial')}
-                  aria-pressed={unitSystem === 'imperial'}
-                  class={`rounded px-2 py-1 text-xs font-semibold transition-colors cursor-pointer ${
-                    unitSystem === 'imperial' ? 'bg-ink text-canvas' : 'text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  oz / °F
-                </button>
-                <button
-                  type="button"
                   onClick={() => handleUnitChange('metric')}
                   aria-pressed={unitSystem === 'metric'}
                   class={`rounded px-2 py-1 text-xs font-semibold transition-colors cursor-pointer ${
@@ -632,6 +629,16 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
                   }`}
                 >
                   g / °C
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleUnitChange('imperial')}
+                  aria-pressed={unitSystem === 'imperial'}
+                  class={`rounded px-2 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                    unitSystem === 'imperial' ? 'bg-ink text-canvas' : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  oz / °F
                 </button>
               </div>
             </div>
@@ -664,7 +671,9 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
                           </strong>
                         )}
                         <span>{ing.item}</span>
-                        {ing.note && <span class="text-ink-muted">, {ing.note}</span>}
+                        {ing.note && (
+                          <span class="text-ink-muted">, {localizeTemps(ing.note, unitSystem)}</span>
+                        )}
                       </span>
                     </label>
                   </li>
@@ -677,7 +686,9 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
               <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-pine">
                 Butchery &amp; Thermal Note
               </p>
-              <p class="mt-1 text-xs leading-relaxed text-ink">{props.fieldNote}</p>
+              <p class="mt-1 text-xs leading-relaxed text-ink">
+                {localizeTemps(props.fieldNote, unitSystem)}
+              </p>
             </div>
 
             {/* Stateful Field Tool Deep Links */}
@@ -691,7 +702,7 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
                 class="flex items-center justify-between rounded-md border border-stone-border bg-canvas px-3 py-2 text-xs font-semibold text-ink hover:border-pine hover:text-pine transition-colors"
               >
                 <span>
-                  Open in Brine Calculator ({((props.meatWeightLbs || 1.5) * scale).toFixed(1).replace(/\.0$/, '')} lb)
+                  Open in Brine Calculator ({formatWeightDisplay((props.meatWeightLbs || 1.5) * scale, unitSystem)})
                 </span>
                 <span aria-hidden="true">→</span>
               </a>
@@ -778,7 +789,7 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
                         {done ? '✓' : s.step}
                       </button>
                       <h3 class={`font-editorial text-lg font-semibold ${done ? 'line-through text-ink-muted' : 'text-ink'}`}>
-                        {s.title}
+                        {localizeTemps(s.title, unitSystem)}
                       </h3>
                     </div>
 
@@ -799,10 +810,13 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
                     )}
                   </div>
 
-                  <p class="mt-3 text-base leading-relaxed text-ink">{instructionText}</p>
+                  <p class="mt-3 text-base leading-relaxed text-ink">
+                    {localizeTemps(instructionText, unitSystem)}
+                  </p>
 
                   <p class="mt-3 rounded bg-canvas px-3 py-2 text-xs text-ink-muted">
-                    <strong class="font-semibold text-pine">Visual Doneness Cue:</strong> {s.visualCue}
+                    <strong class="font-semibold text-pine">Visual Doneness Cue:</strong>{' '}
+                    {localizeTemps(s.visualCue, unitSystem)}
                   </p>
 
                   {s.image && (
@@ -1049,20 +1063,25 @@ export default function RecipeInteractiveWorkspace(props: RecipeWorkspaceProps) 
                 </div>
 
                 <h2 class="mt-6 font-editorial text-2xl sm:text-4xl font-semibold text-ink">
-                  {activeCookStep.title}
+                  {localizeTemps(activeCookStep.title, unitSystem)}
                 </h2>
 
                 <p class="mt-5 text-lg sm:text-2xl leading-relaxed text-ink">
-                  {cookEnv === 'campfire' && activeCookStep.campfire
-                    ? activeCookStep.campfire
-                    : activeCookStep.modern}
+                  {localizeTemps(
+                    cookEnv === 'campfire' && activeCookStep.campfire
+                      ? activeCookStep.campfire
+                      : activeCookStep.modern,
+                    unitSystem
+                  )}
                 </p>
 
                 <div class="mt-6 rounded-lg border-l-4 border-pine bg-pine-soft/70 p-4">
                   <p class="text-xs font-semibold uppercase tracking-wider text-pine">
                     Visual Doneness Cue
                   </p>
-                  <p class="mt-1 text-base text-ink">{activeCookStep.visualCue}</p>
+                  <p class="mt-1 text-base text-ink">
+                    {localizeTemps(activeCookStep.visualCue, unitSystem)}
+                  </p>
                 </div>
 
                 {activeCookStep.image && (
